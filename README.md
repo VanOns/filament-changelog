@@ -45,6 +45,26 @@ type: new
 You can now publish a page automatically at a later moment. Pick a date and time under **Publish at**.
 ```
 
+Check the entries with `php artisan changelog:validate`. See [Entries](https://github.com/VanOns/filament-changelog/blob/main/docs/entries.md) for all keys.
+
+### Releasing
+
+When changes go live some time after they're written, a date set while writing is wrong by then. Write those entries as `<slug>.md` with `date: unreleased`, and date them when going live:
+
+```bash
+php artisan changelog:release            # add --tag=v2.9.1 to set the version, --dry-run to preview
+```
+
+Unreleased entries show as **Not live yet** outside production, so they can be checked on a test server, and stay hidden in production until they're released. Run the command by hand before going live, or in your deploy workflow. See [Releasing](https://github.com/VanOns/filament-changelog/blob/main/docs/releasing.md) for ready-made setups.
+
+### Laravel Boost
+
+The package ships a Boost guideline and a `changelog` skill for AI agents. Install them with `php artisan boost:install` (see [Installation](https://github.com/VanOns/filament-changelog/blob/main/docs/installation.md#laravel-boost)), then:
+
+- `/changelog` drafts entries for changes since the last entry
+- `/changelog init` builds a first changelog from git history
+- `/changelog setup` adds the release command to your deploy, or sets up a manual release routine
+
 ## Documentation
 
 Please see the [documentation](https://github.com/VanOns/filament-changelog/tree/main/docs) for detailed information about installation and usage.

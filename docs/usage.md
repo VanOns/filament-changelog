@@ -90,3 +90,7 @@ php artisan changelog:validate
 ```
 
 The command lists errors and warnings per file and exits with a non-zero code when an entry is invalid, so it can run in CI. Invalid entries never break the page: they're left out and logged as a warning.
+
+## Releasing entries
+
+When changes go live some time after they're written, write entries with `date: unreleased` and date them on release with `php artisan changelog:release`. See [Releasing](releasing.md) for the setups.

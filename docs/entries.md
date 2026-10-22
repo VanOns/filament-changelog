@@ -8,6 +8,7 @@ Entries are written for the people using the panel, not for developers: what the
 
 ```
 resources/changelog/
+├ tekst-zoeken.md                      (unreleased)
 ├ 2026-10-22-paginas-inplannen.md
 ├ 2026-10-14-wijzigingen-als-concept.md
 └ images/
@@ -15,6 +16,7 @@ resources/changelog/
 ```
 
 - File name: `<YYYY-MM-DD>-<slug>.md`. The date part equals the entry's `date`.
+- Unreleased entries (`date: unreleased`) are named `<slug>.md`. `php artisan changelog:release` sets the date and renames the file.
 - Slug: kebab-case, ASCII, in the entry's language, ≤ 5 words, no ticket keys.
 - Only `*.md` files directly in the folder are entries. Images go in `images/`.
 
@@ -36,7 +38,7 @@ Je kunt een pagina nu op een later moment automatisch laten publiceren. Kies bij
 | Key | Required | Value |
 |---|---|---|
 | `title` | yes | Double-quoted string (escape `"` as `\"`). Sentence case, ≤ ~6 words, no period. |
-| `date` | yes | `YYYY-MM-DD HH:MM`, 24h, app timezone. Always include the time: YAML reads a bare date as a timestamp. |
+| `date` | yes | `YYYY-MM-DD HH:MM`, 24h, app timezone. Always include the time: YAML reads a bare date as a timestamp. Or `unreleased` when the change isn't live yet: the release sets the date. |
 | `type` | yes | `new` \| `improved` \| `fixed`. The package translates the badge. |
 | `version` | no | Release tag that contains the entry, e.g. `v2.9.1`. Only in projects that tag releases. Quote it when it looks like a number (`"2.1"`). |
 | `highlight` | no | `true` for big features; they stand out on the page. About one per month at most. Omit when false. |
@@ -47,7 +49,7 @@ No other keys.
 
 ## Order
 
-Newest `date` first. Same date and time: `highlight` first, then `new`, `improved`, `fixed`, then file name. To reorder entries on one day, change their times.
+Unreleased entries first, then newest `date` first. Same date and time: `highlight` first, then `new`, `improved`, `fixed`, then file name. To reorder entries on one day, change their times.
 
 ## Body
 
@@ -56,4 +58,4 @@ Newest `date` first. Same date and time: `highlight` first, then `new`, `improve
 
 ## Grouping
 
-The page groups entries by `version` when they have one, otherwise by month. One language per project.
+The page groups entries by `version` when they have one, otherwise by month. Unreleased entries are grouped under **Not live yet**, and only shown outside production (see [Releasing](releasing.md)). One language per project.
