@@ -38,7 +38,9 @@ class ChangelogPage extends Page
 
     public static function canAccess(): bool
     {
-        return FilamentChangelogPlugin::current()->isAuthorized();
+        $plugin = FilamentChangelogPlugin::current();
+
+        return $plugin->isEnabled() && $plugin->isAuthorized();
     }
 
     public static function shouldRegisterNavigation(): bool

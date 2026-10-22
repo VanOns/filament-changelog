@@ -4,6 +4,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Enabled
+    |--------------------------------------------------------------------------
+    |
+    | Turns the changelog on or off in every panel: the page, the topbar
+    | button, the user menu item and the widget. Per panel, use the plugin's
+    | `enabled()` method instead.
+    |
+    */
+
+    'enabled' => env('CHANGELOG_ENABLED', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Path
     |--------------------------------------------------------------------------
     |

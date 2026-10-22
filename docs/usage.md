@@ -18,6 +18,9 @@ This adds a **What's new** page to the panel and a button to it left of the user
 
 ```php
 FilamentChangelogPlugin::make()
+    // Turn the changelog off in this panel (on by default), e.g. per tenant:
+    ->enabled(fn (): bool => Filament::getTenant()?->changelog_enabled ?? true)
+
     // Button left of the user menu (on by default):
     ->topbarButton(false)
 
@@ -41,6 +44,10 @@ FilamentChangelogPlugin::make()
 ```
 
 The page title and labels come from the language files (`What's new` / `Wat is er nieuw`). Publish them to change the wording.
+
+## Turning it off
+
+Set `CHANGELOG_ENABLED=false` in the `.env` (config `enabled`) to turn the changelog off in every panel: no page, topbar button, user menu item or widget. To turn it off in one panel, or per tenant, use the plugin's `enabled()` method; a closure is checked on every request. Which users may open it is `authorize()` (see [Authorization](#authorization)). With either off, the page and its images return a 403.
 
 ## Types and categories
 

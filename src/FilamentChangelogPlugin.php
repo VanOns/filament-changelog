@@ -24,6 +24,8 @@ class FilamentChangelogPlugin implements Plugin
 {
     use EvaluatesClosures;
 
+    protected bool | Closure $enabled = true;
+
     protected bool $topbarButton = true;
 
     protected bool | Closure $navigation = false;
@@ -62,6 +64,16 @@ class FilamentChangelogPlugin implements Plugin
     public function getId(): string
     {
         return 'filament-changelog';
+    }
+
+    /**
+     * Turn the changelog on or off in this panel. The `enabled` config value turns it off everywhere.
+     */
+    public function enabled(bool | Closure $condition = true): static
+    {
+        $this->enabled = $condition;
+
+        return $this;
     }
 
     /**
@@ -144,6 +156,10 @@ class FilamentChangelogPlugin implements Plugin
 
     public function register(Panel $panel): void
     {
+        if (!config('filament-changelog.enabled', true)) {
+            return;
+        }
+
         $panel->pages([
             ChangelogPage::class,
         ]);
@@ -233,6 +249,11 @@ class FilamentChangelogPlugin implements Plugin
     public function isUnreadEnabled(): bool
     {
         return (bool) $this->evaluate($this->unread ?? config('filament-changelog.unread.enabled', true));
+    }
+
+    public function isEnabled(): bool
+    {
+        return config('filament-changelog.enabled', true) && $this->evaluate($this->enabled);
     }
 
     public function isAuthorized(): bool

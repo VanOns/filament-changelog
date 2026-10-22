@@ -64,6 +64,7 @@ class FilamentChangelogServiceProvider extends ServiceProvider
             ]);
 
             AboutCommand::add('Filament Changelog', fn (): array => [
+                'Enabled' => config('filament-changelog.enabled', true) ? 'yes' : 'no',
                 'Path' => (string) config('filament-changelog.path'),
                 'Types' => str_replace('`', '', Terms::describe(Terms::types())),
                 'Categories' => str_replace('`', '', Terms::describe(Terms::categories())),
