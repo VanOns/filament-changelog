@@ -17,7 +17,7 @@ it('creates a dated entry from the template, and the folder', function () {
     $this->artisan('changelog:make', ['name' => "Pagina's inplannen", '--path' => $directory])->assertSuccessful();
 
     expect(file_get_contents($directory . '/2026-10-22-paginas-inplannen.md'))
-        ->toContain('title: "Pagina\'s inplannen"', 'date: 2026-10-22 14:30', 'type: new', 'Replace this text.');
+        ->toContain('title: "Pagina\'s inplannen"', 'date: 2026-10-22 14:30', 'type: new #new, improved, fixed', '#category: cms #cms, website, or a list: [cms, website]', 'Replace this text.');
 });
 
 it('turns a slug into a title', function () {

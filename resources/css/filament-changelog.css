@@ -137,18 +137,6 @@
     scroll-margin-top: 5rem;
 }
 
-.fcl-type-new {
-    --fcl-type: var(--success-500);
-}
-
-.fcl-type-improved {
-    --fcl-type: var(--info-500);
-}
-
-.fcl-type-fixed {
-    --fcl-type: var(--gray-400);
-}
-
 .fcl-entry-dot {
     position: absolute;
     top: 0.3125rem;

@@ -41,6 +41,7 @@ Then add entries to `resources/changelog/`, one Markdown file per entry:
 title: "Schedule pages"
 date: 2026-10-22 14:30
 type: new
+category: cms
 ---
 You can now publish a page automatically at a later moment. Pick a date and time under **Publish at**.
 ```

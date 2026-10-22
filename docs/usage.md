@@ -42,6 +42,31 @@ FilamentChangelogPlugin::make()
 
 The page title and labels come from the language files (`What's new` / `Wat is er nieuw`). Publish them to change the wording.
 
+## Types and categories
+
+An entry's `type` says what kind of change it is, its optional `category` where it happened. Both come from the config, so a project can add its own:
+
+```php
+// config/filament-changelog.php
+'types' => [
+    'new' => ['color' => 'success', 'icon' => 'heroicon-m-plus-circle'],
+    'improved' => ['color' => 'info', 'icon' => 'heroicon-m-arrow-trending-up'],
+    'fixed' => ['color' => 'gray', 'icon' => 'heroicon-m-wrench-screwdriver'],
+    'security' => ['color' => 'danger', 'label' => 'Beveiliging'],
+],
+
+'categories' => [
+    'cms' => [],
+    'website' => [],
+    'emails' => ['label' => 'E-mails'],
+],
+```
+
+- `color` is a Filament color, used for the type's dot on the page and its badge in the widget. Categories are gray unless you set one.
+- Labels come from `label` (a string or translation key) when set, else from the language files (`types.<key>` and `categories.<key>`), else from the key.
+- The order of the types is the order of entries on the same date and time.
+- `changelog:validate` reports entries with a type or category that isn't in the config.
+
 ## Unread entries
 
 The topbar button and the user menu item show a dot when entries were added since the user last opened the page. On the page, those entries are marked too. Opening the page clears the dot.

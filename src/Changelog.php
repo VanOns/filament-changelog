@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Log;
 
 class Changelog
 {
-    protected const CACHE_KEY = 'filament-changelog.entries.v1';
+    protected const CACHE_KEY = 'filament-changelog.entries.v2';
 
     /**
      * @var list<Entry>|null
@@ -170,7 +170,7 @@ class Changelog
         }
 
         usort($entries, fn (Entry $a, Entry $b): int => [$b->date?->getTimestamp() ?? PHP_INT_MAX, $b->highlight] <=> [$a->date?->getTimestamp() ?? PHP_INT_MAX, $a->highlight]
-            ?: [$a->type->rank(), $a->file] <=> [$b->type->rank(), $b->file]);
+            ?: [Terms::rank($a->type), $a->file] <=> [Terms::rank($b->type), $b->file]);
 
         return $entries;
     }
@@ -181,7 +181,7 @@ class Changelog
     protected function fingerprint(): string
     {
         $directory = $this->directory();
-        $parts = [$directory, config('app.timezone')];
+        $parts = [$directory, config('app.timezone'), Terms::fingerprint()];
 
         foreach ($this->files($directory) as $path) {
             $parts[] = basename($path) . ':' . filemtime($path) . ':' . filesize($path);

@@ -19,9 +19,15 @@
                             <span class="fcl-widget-title">{{ $entry->title }}</span>
 
                             <span class="fcl-widget-meta">
-                                <x-filament::badge :color="$entry->type->getColor()" size="sm">
-                                    {{ $entry->type->getLabel() }}
+                                <x-filament::badge :color="$entry->typeTerm()['color']" size="sm">
+                                    {{ $entry->typeTerm()['label'] }}
                                 </x-filament::badge>
+
+                                @foreach ($entry->categoryTerms() as $category)
+                                    <x-filament::badge :color="$category['color']" size="sm">
+                                        {{ $category['label'] }}
+                                    </x-filament::badge>
+                                @endforeach
 
                                 @if ($entry->date)
                                     <time datetime="{{ $entry->date->toIso8601String() }}">

@@ -1,4 +1,10 @@
-<div id="{{ $entry->slug() }}" class="fcl-entry-item fcl-type-{{ $entry->type->value }}">
+@php($type = $entry->typeTerm())
+
+<div
+    id="{{ $entry->slug() }}"
+    class="fcl-entry-item fcl-type-{{ $entry->type }}"
+    style="--fcl-type: var(--{{ $type['color'] }}-{{ $type['color'] === 'gray' ? 400 : 500 }})"
+>
     <span class="fcl-entry-dot" aria-hidden="true"></span>
 
     <div class="fcl-entry-meta">
@@ -10,7 +16,12 @@
             <span>{{ __('filament-changelog::changelog.unreleased') }}</span>
         @endif
         <span aria-hidden="true">·</span>
-        <span class="fcl-entry-type">{{ $entry->type->getLabel() }}</span>
+        <span class="fcl-entry-type">{{ $type['label'] }}</span>
+
+        @foreach ($entry->categoryTerms() as $category)
+            <span aria-hidden="true">·</span>
+            <span class="fcl-entry-category">{{ $category['label'] }}</span>
+        @endforeach
 
         @if ($trackUnread && $entry->date)
             <span

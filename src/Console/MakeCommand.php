@@ -6,6 +6,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 use VanOns\FilamentChangelog\Changelog;
 use VanOns\FilamentChangelog\EntryParser;
+use VanOns\FilamentChangelog\Terms;
 
 class MakeCommand extends Command
 {
@@ -57,13 +58,17 @@ class MakeCommand extends Command
     {
         $title = addcslashes($title, '"\\');
         $placeholder = EntryParser::PLACEHOLDER;
+        $types = array_keys(Terms::types());
+        $type = ($types[0] ?? 'new') . ' #' . implode(', ', $types);
+        $categories = array_keys(Terms::categories());
+        $category = $categories === [] ? '' : "\n#category: {$categories[0]} #" . implode(', ', $categories) . ', or a list: [' . implode(', ', $categories) . ']';
 
         return <<<MD
             ---
             title: "{$title}"
             date: {$date}
-            type: new #new, improved or fixed
-            #Optional:
+            type: {$type}
+            #Optional:{$category}
             #version: v1.0.0
             #highlight: true
             #image: images/name.webp

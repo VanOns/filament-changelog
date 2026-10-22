@@ -5,23 +5,24 @@ namespace VanOns\FilamentChangelog;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
-use VanOns\FilamentChangelog\Enums\EntryType;
 
 final readonly class Entry
 {
     /**
      * @param  list<string>  $refs
+     * @param  list<string>  $categories
      */
     public function __construct(
         public string $file,
         public string $title,
         public ?CarbonImmutable $date,
-        public EntryType $type,
+        public string $type,
         public string $body,
         public ?string $version = null,
         public bool $highlight = false,
         public ?string $image = null,
         public array $refs = [],
+        public array $categories = [],
     ) {
     }
 
@@ -31,6 +32,22 @@ final readonly class Entry
     public function isReleased(): bool
     {
         return $this->date !== null;
+    }
+
+    /**
+     * @return array{label: string, color: string, icon: ?string}
+     */
+    public function typeTerm(): array
+    {
+        return Terms::type($this->type);
+    }
+
+    /**
+     * @return list<array{label: string, color: string, icon: ?string}>
+     */
+    public function categoryTerms(): array
+    {
+        return array_map(Terms::category(...), $this->categories);
     }
 
     public function slug(): string
@@ -58,12 +75,13 @@ final readonly class Entry
             'title' => $this->title,
             'date' => $this->date?->format('Y-m-d H:i'),
             'timezone' => $this->date?->getTimezone()->getName(),
-            'type' => $this->type->value,
+            'type' => $this->type,
             'body' => $this->body,
             'version' => $this->version,
             'highlight' => $this->highlight,
             'image' => $this->image,
             'refs' => $this->refs,
+            'categories' => $this->categories,
         ];
     }
 
@@ -76,12 +94,13 @@ final readonly class Entry
             file: $data['file'],
             title: $data['title'],
             date: $data['date'] === null ? null : CarbonImmutable::createFromFormat('Y-m-d H:i', $data['date'], $data['timezone']),
-            type: EntryType::from($data['type']),
+            type: $data['type'],
             body: $data['body'],
             version: $data['version'],
             highlight: $data['highlight'],
             image: $data['image'],
             refs: $data['refs'],
+            categories: $data['categories'] ?? [],
         );
     }
 }

@@ -8,8 +8,8 @@ beforeEach(function () {
     $this->directory = changelogDirectory();
 
     writeEntry($this->directory, '2026-09-01-old.md', "title: \"Old\"\ndate: 2026-09-01 10:00\ntype: fixed");
-    writeEntry($this->directory, '2026-10-01-new.md', "title: \"New\"\ndate: 2026-10-01 10:00\ntype: new\nversion: v2.0.0");
-    writeEntry($this->directory, 'soon.md', "title: \"Soon\"\ndate: unreleased\ntype: new");
+    writeEntry($this->directory, '2026-10-01-new.md', "title: \"New\"\ndate: 2026-10-01 10:00\ntype: new\nversion: v2.0.0\ncategory: [cms, website]");
+    writeEntry($this->directory, 'soon.md', "title: \"Soon\"\ndate: unreleased\ntype: new\ncategory: website", 'You can now search the website.');
     writeEntry($this->directory, '2026-10-02-broken.md', "date: 2026-10-02 10:00\ntype: new");
 });
 
@@ -41,4 +41,17 @@ it('groups unreleased entries, versions and months', function () {
 
     expect(array_column($groups, 'label'))->toBe(['Not live yet', 'v2.0.0', 'September 2026'])
         ->and(array_column($groups, 'description'))->toBe([null, 'Released on 1 October 2026', null]);
+});
+
+it('lists entries of one moment in the order of the configured types', function () {
+    writeEntry($this->directory, '2026-09-01-also-old.md', "title: \"Also old\"\ndate: 2026-09-01 10:00\ntype: new");
+
+    config(['filament-changelog.show_unreleased' => false]);
+
+    expect(entryFiles())->toBe(['2026-10-01-new.md', '2026-09-01-also-old.md', '2026-09-01-old.md']);
+
+    config(['filament-changelog.types' => ['fixed' => [], 'new' => [], 'improved' => []]]);
+    app()->forgetScopedInstances();
+
+    expect(entryFiles())->toBe(['2026-10-01-new.md', '2026-09-01-old.md', '2026-09-01-also-old.md']);
 });

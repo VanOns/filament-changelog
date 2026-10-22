@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\File;
-use VanOns\FilamentChangelog\Enums\EntryType;
 
 beforeEach(function () {
     $this->directory = changelogDirectory();
@@ -26,7 +25,7 @@ it('parses a dated entry', function () {
     expect($result->errors)->toBe([])
         ->and($result->entry->title)->toBe('Schedule pages')
         ->and($result->entry->date->format('Y-m-d H:i'))->toBe('2026-10-22 14:30')
-        ->and($result->entry->type)->toBe(EntryType::New)
+        ->and($result->entry->type)->toBe('new')
         ->and($result->entry->version)->toBe('v1.2.0')
         ->and($result->entry->highlight)->toBeTrue()
         ->and($result->entry->refs)->toBe(['ELX-1', '#12'])
@@ -89,4 +88,35 @@ it('rejects the placeholder text', function () {
     writeEntry($this->directory, '2026-10-22-schedule-pages.md', "title: \"Schedule pages\"\ndate: 2026-10-22 14:30\ntype: new", 'Replace this text.');
 
     expect(parseEntry($this->directory, '2026-10-22-schedule-pages.md')->errors)->toBe(['The body still contains the placeholder text.']);
+});
+
+it('reads one or more categories', function (string $category, array $expected) {
+    writeEntry($this->directory, '2026-10-22-schedule-pages.md', "title: \"Schedule pages\"\ndate: 2026-10-22 14:30\ntype: new\ncategory: {$category}");
+
+    expect(parseEntry($this->directory, '2026-10-22-schedule-pages.md')->entry->categories)->toBe($expected);
+})->with([
+    'one' => ['website', ['website']],
+    'a list' => ['[cms, website]', ['cms', 'website']],
+]);
+
+it('rejects an unknown category', function () {
+    writeEntry($this->directory, '2026-10-22-schedule-pages.md', "title: \"Schedule pages\"\ndate: 2026-10-22 14:30\ntype: new\ncategory: [cms, app]");
+
+    expect(parseEntry($this->directory, '2026-10-22-schedule-pages.md')->errors[0])->toContain('one or more of: cms, website. Unknown: app.');
+});
+
+it('takes the types and categories from the config', function () {
+    config([
+        'filament-changelog.types' => ['security' => ['color' => 'danger']],
+        'filament-changelog.categories' => ['app' => ['label' => 'Mobile app']],
+    ]);
+
+    writeEntry($this->directory, '2026-10-22-safer-login.md', "title: \"Safer login\"\ndate: 2026-10-22 14:30\ntype: security\ncategory: app");
+    writeEntry($this->directory, '2026-10-22-schedule-pages.md', "title: \"Schedule pages\"\ndate: 2026-10-22 14:30\ntype: new");
+
+    $entry = parseEntry($this->directory, '2026-10-22-safer-login.md')->entry;
+
+    expect($entry->typeTerm())->toBe(['label' => 'Security', 'color' => 'danger', 'icon' => null])
+        ->and($entry->categoryTerms()[0]['label'])->toBe('Mobile app')
+        ->and(parseEntry($this->directory, '2026-10-22-schedule-pages.md')->errors[0])->toBe('`type` must be one of: security.');
 });

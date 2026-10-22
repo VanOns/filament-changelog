@@ -29,6 +29,40 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Types
+    |--------------------------------------------------------------------------
+    |
+    | The values an entry's `type` can have, in the order entries of the same
+    | moment are listed. `color` is a Filament color (success, info, warning,
+    | danger, gray, primary...). The label is `label` (a string or
+    | translation key) when set, else the language files, else the key.
+    |
+    */
+
+    'types' => [
+        'new' => ['color' => 'success', 'icon' => 'heroicon-m-plus-circle'],
+        'improved' => ['color' => 'info', 'icon' => 'heroicon-m-arrow-trending-up'],
+        'fixed' => ['color' => 'gray', 'icon' => 'heroicon-m-wrench-screwdriver'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Categories
+    |--------------------------------------------------------------------------
+    |
+    | Where a change happened. An entry's optional `category` takes one or
+    | more of these, e.g. `category: [cms, website]`. Labels work as for the
+    | types, e.g. 'emails' => ['label' => 'E-mails'].
+    |
+    */
+
+    'categories' => [
+        'cms' => [],
+        'website' => [],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Unreleased entries
     |--------------------------------------------------------------------------
     |

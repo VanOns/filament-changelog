@@ -6,11 +6,10 @@ use Carbon\CarbonImmutable;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 use Throwable;
-use VanOns\FilamentChangelog\Enums\EntryType;
 
 class EntryParser
 {
-    public const KEYS = ['title', 'date', 'type', 'version', 'highlight', 'image', 'refs'];
+    public const KEYS = ['title', 'date', 'type', 'category', 'version', 'highlight', 'image', 'refs'];
 
     public const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif'];
 
@@ -64,10 +63,22 @@ class EntryParser
         $unreleased = ($data['date'] ?? null) === self::UNRELEASED;
         $date = $unreleased ? null : $this->parseDate($data['date'] ?? null, $errors);
 
-        $type = is_string($data['type'] ?? null) ? EntryType::tryFrom($data['type']) : null;
+        $types = array_keys(Terms::types());
+        $type = $data['type'] ?? null;
 
-        if (!$type) {
-            $errors[] = '`type` must be one of: new, improved, fixed.';
+        if (!is_string($type) || !in_array($type, $types, true)) {
+            $errors[] = '`type` must be one of: ' . implode(', ', $types) . '.';
+        }
+
+        $categories = $data['category'] ?? [];
+        $categories = is_string($categories) ? [$categories] : $categories;
+        $allowed = array_keys(Terms::categories());
+
+        if (!is_array($categories) || !array_is_list($categories) || array_filter($categories, fn (mixed $category): bool => !is_string($category)) !== []) {
+            $errors[] = '`category` must be a category or a list of them, e.g. [cms, website].';
+            $categories = [];
+        } elseif ($unknown = array_diff($categories, $allowed)) {
+            $errors[] = '`category` must be one or more of: ' . ($allowed === [] ? '(none configured)' : implode(', ', $allowed)) . '. Unknown: ' . implode(', ', $unknown) . '.';
         }
 
         $version = $data['version'] ?? null;
@@ -148,6 +159,7 @@ class EntryParser
             highlight: $highlight,
             image: $image,
             refs: array_values(array_map(strval(...), array_filter($refs, is_scalar(...)))),
+            categories: array_values(array_unique($categories)),
         ), [], $warnings);
     }
 

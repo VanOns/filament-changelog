@@ -8,7 +8,7 @@ One Markdown file per entry, in `resources/changelog/` (config `filament-changel
 php artisan changelog:make "Pagina's inplannen"
 ```
 
-Creates `resources/changelog/<today>-paginas-inplannen.md` with the frontmatter filled in: the name as `title`, the current time as `date` and `type: new`. Comments in the file list the optional keys. Replace the placeholder text below the frontmatter and adjust the rest; until it's replaced, `changelog:validate` reports the entry and the page leaves it out.
+Creates `resources/changelog/<today>-paginas-inplannen.md` with the frontmatter filled in: the name as `title`, the current time as `date` and the first configured type (`new` by default). Comments in the file list the optional keys. Replace the placeholder text below the frontmatter and adjust the rest; until it's replaced, `changelog:validate` reports the entry and the page leaves it out.
 
 The name can also be a slug (`paginas-inplannen`). Add `--unreleased` (short: `-u`) in projects that date entries on release: the file is then named `paginas-inplannen.md` with `date: unreleased` (see [Releasing](releasing.md)).
 
@@ -37,6 +37,7 @@ resources/changelog/
 title: "Pagina's inplannen"
 date: 2026-10-22 14:30
 type: new
+category: cms
 version: v2.9.1
 highlight: true
 image: images/paginas-inplannen.webp
@@ -49,7 +50,8 @@ Je kunt een pagina nu op een later moment automatisch laten publiceren. Kies bij
 |---|---|---|
 | `title` | yes | Double-quoted string (escape `"` as `\"`). Sentence case, ≤ ~6 words, no period. |
 | `date` | yes | `YYYY-MM-DD HH:MM`, 24h, app timezone. Always include the time: YAML reads a bare date as a timestamp. Or `unreleased` when the change isn't live yet: the release sets the date. |
-| `type` | yes | `new` \| `improved` \| `fixed`. The package translates the badge. |
+| `type` | yes | One of the configured types (`types` in the config). By default `new` \| `improved` \| `fixed`. |
+| `category` | no | Where the change happened: one or a list of the configured categories (`categories` in the config), e.g. `website` or `[cms, website]`. By default `cms` and `website`. |
 | `version` | no | Release tag that contains the entry, e.g. `v2.9.1`. Only in projects that tag releases. Quote it when it looks like a number (`"2.1"`). |
 | `highlight` | no | `true` for big features; they stand out on the page. About one per month at most. Omit when false. |
 | `image` | no | Path inside `images/`, relative to `resources/changelog/`, e.g. `images/name.webp`. PNG, JPG, GIF, WebP or AVIF (no SVG). The title is the alt text. |
@@ -59,7 +61,7 @@ No other keys.
 
 ## Order
 
-Unreleased entries first, then newest `date` first. Same date and time: `highlight` first, then `new`, `improved`, `fixed`, then file name. To reorder entries on one day, change their times.
+Unreleased entries first, then newest `date` first. Same date and time: `highlight` first, then the types in the config order (by default `new`, `improved`, `fixed`), then file name. To reorder entries on one day, change their times.
 
 ## Body
 

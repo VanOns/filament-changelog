@@ -7,6 +7,10 @@ return [
         'improved' => 'Improved',
         'fixed' => 'Fixed',
     ],
+    'categories' => [
+        'cms' => 'CMS',
+        'website' => 'Website',
+    ],
     'unread_marker' => 'Unread',
     'search' => 'Search updates',
     'no_results' => 'No updates found for “:search”.',
