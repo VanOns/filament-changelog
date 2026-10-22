@@ -36,11 +36,27 @@
     gap: 2rem;
 }
 
+.fcl-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.fcl-filter,
 .fcl-search {
     width: 100%;
 }
 
 @media (min-width: 40rem) {
+    .fcl-filters {
+        width: auto;
+    }
+
+    .fcl-filter {
+        width: 11rem;
+    }
+
     .fcl-search {
         width: 16rem;
     }

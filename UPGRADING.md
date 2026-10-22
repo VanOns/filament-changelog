@@ -8,7 +8,7 @@ adding it yourself and creating a pull request.
 ## Configurable types and categories (after v0.0.3)
 
 * `VanOns\FilamentChangelog\Enums\EntryType` is removed: types now come from the `types` config. `Entry::$type` is the type's key as a string; use `$entry->typeTerm()` for its label, color and icon.
-* Published views: replace `$entry->type->value` with `$entry->type`, `$entry->type->getLabel()` with `$entry->typeTerm()['label']` and `$entry->type->getColor()` with `$entry->typeTerm()['color']`.
+* Published views: replace `$entry->type->value` with `$entry->type`, `$entry->type->getLabel()` with `$entry->typeTerm()['label']` and `$entry->type->getColor()` with `$entry->typeTerm()['color']`. The search view is now included by the new `filters` view.
 * A published config keeps working: without `types` and `categories` keys, the package defaults are used. Copy them from the package config to change them.
 
 <!-- EXAMPLE -->

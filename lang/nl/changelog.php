@@ -18,6 +18,12 @@ return [
     'show_more' => 'Meer tonen',
     'released_on' => 'Uitgebracht op :date',
     'unreleased' => 'Nog niet live',
+    'filters' => [
+        'all_types' => 'Alle soorten',
+        'all_categories' => 'Alle categorieën',
+        'no_results' => 'Geen updates gevonden met deze filters.',
+        'clear' => 'Filters wissen',
+    ],
     'empty' => [
         'description' => 'Nieuwe functies en verbeteringen verschijnen hier.',
     ],

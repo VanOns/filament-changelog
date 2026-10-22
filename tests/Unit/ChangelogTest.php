@@ -55,3 +55,25 @@ it('lists entries of one moment in the order of the configured types', function 
 
     expect(entryFiles())->toBe(['2026-10-01-new.md', '2026-09-01-old.md', '2026-09-01-also-old.md']);
 });
+
+it('filters on search, type and category', function () {
+    config(['filament-changelog.show_unreleased' => true]);
+
+    $files = fn (array $entries): array => array_map(fn (Entry $entry): string => $entry->file, $entries);
+    $changelog = app(Changelog::class);
+
+    expect($files($changelog->filter(category: 'website')))->toBe(['soon.md', '2026-10-01-new.md'])
+        ->and($files($changelog->filter(category: 'cms')))->toBe(['2026-10-01-new.md'])
+        ->and($files($changelog->filter(type: 'fixed')))->toBe(['2026-09-01-old.md'])
+        ->and($files($changelog->filter(search: 'SEARCH the website', category: 'website')))->toBe(['soon.md'])
+        ->and($files($changelog->filter(type: 'fixed', category: 'website')))->toBe([]);
+});
+
+it('offers only the types and categories the entries use', function () {
+    config(['filament-changelog.show_unreleased' => true]);
+
+    expect(app(Changelog::class)->filterOptions())->toBe([
+        'types' => ['new' => 'New', 'fixed' => 'Fixed'],
+        'categories' => ['cms' => 'CMS', 'website' => 'Website'],
+    ]);
+});

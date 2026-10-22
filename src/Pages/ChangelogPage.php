@@ -7,7 +7,6 @@ use Filament\Facades\Filament;
 use Filament\Pages\Page;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use UnitEnum;
@@ -19,6 +18,12 @@ class ChangelogPage extends Page
 {
     #[Url(except: '')]
     public string $search = '';
+
+    #[Url(as: 'type', except: '')]
+    public string $filterType = '';
+
+    #[Url(as: 'category', except: '')]
+    public string $filterCategory = '';
 
     #[Locked]
     public int $visible = 50;
@@ -103,6 +108,24 @@ class ChangelogPage extends Page
         $this->visible = $this->perPage;
     }
 
+    public function updatedFilterType(): void
+    {
+        $this->visible = $this->perPage;
+    }
+
+    public function updatedFilterCategory(): void
+    {
+        $this->visible = $this->perPage;
+    }
+
+    public function clearFilters(): void
+    {
+        $this->search = '';
+        $this->filterType = '';
+        $this->filterCategory = '';
+        $this->visible = $this->perPage;
+    }
+
     public function showMore(): void
     {
         $this->visible += $this->perPage;
@@ -114,31 +137,14 @@ class ChangelogPage extends Page
     protected function getViewData(): array
     {
         $changelog = app(Changelog::class);
-        $entries = $this->filterEntries($changelog->entries());
+        $entries = $changelog->filter(search: $this->search, type: $this->filterType, category: $this->filterCategory);
 
         return [
             'hasEntries' => $changelog->entries() !== [],
             'groups' => $changelog->groups(array_slice($entries, 0, $this->visible)),
             'remaining' => max(0, count($entries) - $this->visible),
             'unread' => static::unreadState(),
+            'filtered' => $this->filterType !== '' || $this->filterCategory !== '',
         ];
-    }
-
-    /**
-     * @param  list<Entry>  $entries
-     * @return list<Entry>
-     */
-    protected function filterEntries(array $entries): array
-    {
-        $search = Str::lower(trim($this->search));
-
-        if ($search === '') {
-            return $entries;
-        }
-
-        return array_values(array_filter(
-            $entries,
-            fn (Entry $entry): bool => Str::contains(Str::lower($entry->title . ' ' . $entry->body), $search),
-        ));
     }
 }

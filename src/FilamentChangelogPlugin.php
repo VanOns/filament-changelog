@@ -154,10 +154,10 @@ class FilamentChangelogPlugin implements Plugin
                 ->name('changelog.image');
         });
 
-        // Search sits in the page header, level with the title.
+        // Filters and search sit in the page header, level with the title.
         $panel->renderHook(
             PanelsRenderHook::PAGE_HEADER_ACTIONS_AFTER,
-            fn (): View | string => app(Changelog::class)->entries() !== [] ? view('filament-changelog::search') : '',
+            fn (): View | string => app(Changelog::class)->entries() !== [] ? view('filament-changelog::filters', app(Changelog::class)->filterOptions()) : '',
             scopes: ChangelogPage::class,
         );
 

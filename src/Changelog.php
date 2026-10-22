@@ -4,6 +4,7 @@ namespace VanOns\FilamentChangelog;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class Changelog
 {
@@ -42,6 +43,40 @@ class Changelog
     public function latest(int $limit): array
     {
         return array_slice($this->entries(), 0, $limit);
+    }
+
+    /**
+     * Entries matching a search on title and text, a type and a category; empty values match everything.
+     *
+     * @param  list<Entry>|null  $entries  defaults to all entries
+     * @return list<Entry>
+     */
+    public function filter(?array $entries = null, string $search = '', string $type = '', string $category = ''): array
+    {
+        $search = Str::lower(trim($search));
+
+        return array_values(array_filter(
+            $entries ?? $this->entries(),
+            fn (Entry $entry): bool => ($search === '' || Str::contains(Str::lower($entry->title . ' ' . $entry->body), $search))
+                && ($type === '' || $entry->type === $type)
+                && ($category === '' || in_array($category, $entry->categories, true)),
+        ));
+    }
+
+    /**
+     * The types and categories the entries use, as key => label in config order.
+     *
+     * @return array{types: array<string, string>, categories: array<string, string>}
+     */
+    public function filterOptions(): array
+    {
+        $types = array_unique(array_map(fn (Entry $entry): string => $entry->type, $this->entries()));
+        $categories = array_unique(array_merge([], ...array_map(fn (Entry $entry): array => $entry->categories, $this->entries())));
+
+        return [
+            'types' => array_map(fn (array $term): string => $term['label'], array_intersect_key(Terms::types(), array_flip($types))),
+            'categories' => array_map(fn (array $term): string => $term['label'], array_intersect_key(Terms::categories(), array_flip($categories))),
+        ];
     }
 
     /**

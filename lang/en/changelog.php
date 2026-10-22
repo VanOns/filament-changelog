@@ -18,6 +18,12 @@ return [
     'show_more' => 'Show more',
     'released_on' => 'Released on :date',
     'unreleased' => 'Not live yet',
+    'filters' => [
+        'all_types' => 'All types',
+        'all_categories' => 'All categories',
+        'no_results' => 'No updates match these filters.',
+        'clear' => 'Clear filters',
+    ],
     'empty' => [
         'description' => 'New features and improvements will show up here.',
     ],

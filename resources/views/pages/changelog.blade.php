@@ -19,10 +19,14 @@
         >
             @if ($groups === [])
                 <div class="fcl-empty">
-                    <p>{{ __('filament-changelog::changelog.no_results', ['search' => trim($search)]) }}</p>
+                    @if (trim($search) !== '')
+                        <p>{{ __('filament-changelog::changelog.no_results', ['search' => trim($search)]) }}</p>
+                    @else
+                        <p>{{ __('filament-changelog::changelog.filters.no_results') }}</p>
+                    @endif
 
-                    <x-filament::link tag="button" size="sm" wire:click="$set('search', '')">
-                        {{ __('filament-changelog::changelog.clear_search') }}
+                    <x-filament::link tag="button" size="sm" wire:click="clearFilters">
+                        {{ $filtered ? __('filament-changelog::changelog.filters.clear') : __('filament-changelog::changelog.clear_search') }}
                     </x-filament::link>
                 </div>
             @else
