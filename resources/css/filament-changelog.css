@@ -294,13 +294,25 @@
     margin-top: 0.5rem;
 }
 
+/* Categories left, the link to the screen right, under a divider */
+.fcl-entry-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--fcl-divider);
+}
+
 .fcl-entry-categories {
     display: flex;
     flex-wrap: wrap;
     gap: 0.375rem;
-    margin-top: 1rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--fcl-divider);
+}
+
+.fcl-entry-link {
+    margin-inline-start: auto;
 }
 
 .fcl-entry-media {

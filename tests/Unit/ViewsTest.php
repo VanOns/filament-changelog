@@ -66,3 +66,19 @@ it('shows one image full width, more in a strip with arrows and dots, all with a
         ->and(substr_count($html, 'class="fcl-lightbox-image"'))->toBe(2)
         ->and(Str::of($html)->after('class="fcl-lightbox-image"')->before('>')->toString())->toContain('loading="lazy"');
 });
+
+it('shows a button to the linked screen', function () {
+    writeEntry($this->directory, '2026-10-22-a.md', "title: \"A\"\ndate: 2026-10-22 14:30\ntype: new\nlink: /admin/pages");
+    writeEntry($this->directory, '2026-10-22-b.md', "title: \"B\"\ndate: 2026-10-22 14:30\ntype: new\nlink: https://example.com/help");
+    writeEntry($this->directory, '2026-10-22-c.md', "title: \"C\"\ndate: 2026-10-22 14:30\ntype: new");
+    $render = fn (string $file): string => view('filament-changelog::partials.entry', [
+        'entry' => parseEntry($this->directory, $file)->entry,
+        'trackUnread' => false,
+        'imageUrls' => [],
+        'showDate' => false,
+    ])->render();
+
+    expect($render('2026-10-22-a.md'))->toContain('fcl-entry-link', 'href="/admin/pages"', 'View')->not->toContain('target="_blank"')
+        ->and($render('2026-10-22-b.md'))->toContain('href="https://example.com/help"', 'target="_blank"')
+        ->and($render('2026-10-22-c.md'))->not->toContain('fcl-entry-link');
+});

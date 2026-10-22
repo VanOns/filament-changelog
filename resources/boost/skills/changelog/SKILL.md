@@ -182,6 +182,7 @@ Per `format.md` and `style.md`:
    - `version`: when a tag contains the change.
    - `highlight`: only when picked.
    - `image`: only when the user supplies one, or approves a chrome-devtools screenshot. Never invent paths.
+   - `link`: only when the entry is about one specific screen, as the Filament page or resource class (e.g. `App\Filament\Resources\PageResource`); it becomes a **View** button and works per panel and tenant. Not for entries about several screens or about behaviour.
 4. Changelog package installed → run `php artisan changelog:validate` and fix every error.
 5. Never commit. The entry ships in the same PR as the feature.
 

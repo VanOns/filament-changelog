@@ -18,6 +18,7 @@ return [
     'show_more' => 'Show more',
     'released_on' => 'Released on :date',
     'unreleased' => 'Not live yet',
+    'link' => 'View',
     'image_alt' => ':title (:number of :total)',
     'images' => [
         'previous' => 'Previous image',

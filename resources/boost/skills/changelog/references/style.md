@@ -38,6 +38,7 @@ Unsure → it's a candidate; the user decides.
 - Technical detail only when users must act, written as the action: "Log opnieuw in om …", "Vul bij **Instellingen** → **Integraties** je nieuwe sleutel in."
 - Fixes: describe the now-correct behaviour, without blame or drama.
 - Bullets only for launch and bundled entries: 4–8 short phrases.
+- Links: a Markdown link in the text only when it really helps, e.g. to a manual. When the whole entry is about one screen (a new resource, a settings page), set `link` to that page or resource class instead of describing the path; most entries don't need either.
 - No marketing language, exclamation marks or "we're happy to announce".
 
 ## Consistency

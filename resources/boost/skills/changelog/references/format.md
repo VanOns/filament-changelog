@@ -43,6 +43,7 @@ Je kunt een pagina nu op een later moment automatisch laten publiceren. Kies bij
 | `version` | no | Release tag that contains the entry, e.g. `v2.9.1`. Only in projects that tag releases. Quote it when it looks like a number (`"2.1"`). |
 | `highlight` | no | `true` for big features; the package can feature these. About one per month at most. Omit when false. |
 | `image` | no | One path inside `images/`, relative to `resources/changelog/`, e.g. `images/name.webp`, or a list: `[images/list.webp, images/edit.webp]`. PNG, JPG, GIF, WebP or AVIF (no SVG). One image is shown full width, several in a strip you can swipe through. A click opens an image full size. The title is the alt text. |
+| `link` | no | Only when the entry is about one specific screen: a **View** button to it. A Filament page or resource class (`App\Filament\Resources\PageResource`, resolved in the current panel and tenant), a path (`/admin/pages`) or an `https://` URL (opens in a new tab). Most entries don't need one. |
 | `refs` | no | Internal: ticket keys, `"#<pr>"`, `"!<mr>"`, branch name. Used for dedupe, never shown. Quote values starting with `#` or `!`. |
 
 No other keys.
@@ -55,6 +56,7 @@ Unreleased entries first, then newest `date` first. Same date and time: `highlig
 
 - Markdown subset: paragraphs, **bold**, bullet lists, links. No headings, HTML, tables, code or inline images (use `image`).
 - 1–3 sentences. Bullets only for launch and bundled entries.
+- A Markdown link (`[help page](https://…)`) when it helps the reader, e.g. to a manual or help page. For the screen the entry is about, use `link` instead.
 - One language for all entries of a project.
 
 ## Grouping (package)

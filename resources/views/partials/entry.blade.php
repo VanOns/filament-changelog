@@ -1,5 +1,6 @@
 @php
     $type = $entry->typeTerm();
+    $linkUrl = $entry->linkUrl();
 @endphp
 
 <div
@@ -189,13 +190,30 @@
             </div>
         @endif
 
-        @if ($entry->categories !== [])
-            <div class="fcl-entry-categories">
-                @foreach ($entry->categoryTerms() as $category)
-                    <x-filament::badge :color="$category['color']" size="sm">
-                        {{ $category['label'] }}
-                    </x-filament::badge>
-                @endforeach
+        @if ($entry->categories !== [] || $linkUrl)
+            <div class="fcl-entry-footer">
+                @if ($entry->categories !== [])
+                    <div class="fcl-entry-categories">
+                        @foreach ($entry->categoryTerms() as $category)
+                            <x-filament::badge :color="$category['color']" size="sm">
+                                {{ $category['label'] }}
+                            </x-filament::badge>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if ($linkUrl)
+                    <x-filament::link
+                        class="fcl-entry-link"
+                        :href="$linkUrl"
+                        :target="$entry->linkIsExternal() ? '_blank' : null"
+                        icon="heroicon-m-arrow-right"
+                        icon-position="after"
+                        size="sm"
+                    >
+                        {{ __('filament-changelog::changelog.link') }}
+                    </x-filament::link>
+                @endif
             </div>
         @endif
     </article>

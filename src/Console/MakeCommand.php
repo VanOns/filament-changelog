@@ -72,6 +72,7 @@ class MakeCommand extends Command
             #version: v1.0.0
             #highlight: true
             #image: images/name.webp #or a list: [images/one.webp, images/two.webp]
+            #link: App\Filament\Resources\PageResource #only when the entry is about one screen; or a /path or URL
             #refs: [TICKET-123, "#123"]
             ---
             {$placeholder}.

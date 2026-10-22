@@ -145,3 +145,33 @@ it('rejects a missing image or one outside the images folder', function () {
         '`image` must be a PNG, JPG, GIF, WebP or AVIF file in images/, e.g. images/name.webp.',
     ]);
 });
+
+it('accepts a link to a Filament page or resource, a path or a URL', function (string $link, bool $valid) {
+    writeEntry($this->directory, '2026-10-22-schedule-pages.md', "title: \"Schedule pages\"\ndate: 2026-10-22 14:30\ntype: new\nlink: {$link}");
+
+    $result = parseEntry($this->directory, '2026-10-22-schedule-pages.md');
+
+    expect($result->entry !== null)->toBe($valid);
+})->with([
+    'page class' => ['Filament\\Pages\\Dashboard', true],
+    'path' => ['/admin/pages', true],
+    'url' => ['https://example.com/help', true],
+    'protocol-relative' => ['//evil.example.com', false],
+    'javascript' => ['"javascript:alert(1)"', false],
+    'other class' => ['Illuminate\\Support\\Str', false],
+    'unknown' => ['pages', false],
+]);
+
+it('resolves the link to a URL', function () {
+    writeEntry($this->directory, '2026-10-22-a.md', "title: \"A\"\ndate: 2026-10-22 14:30\ntype: new\nlink: /admin/pages");
+    writeEntry($this->directory, '2026-10-22-b.md', "title: \"B\"\ndate: 2026-10-22 14:30\ntype: new\nlink: https://example.com/help");
+    writeEntry($this->directory, '2026-10-22-c.md', "title: \"C\"\ndate: 2026-10-22 14:30\ntype: new\nlink: Filament\\Pages\\Dashboard");
+
+    $a = parseEntry($this->directory, '2026-10-22-a.md')->entry;
+    $b = parseEntry($this->directory, '2026-10-22-b.md')->entry;
+    $c = parseEntry($this->directory, '2026-10-22-c.md')->entry;
+
+    expect($a->linkUrl())->toBe('/admin/pages')->and($a->linkIsExternal())->toBeFalse()
+        ->and($b->linkUrl())->toBe('https://example.com/help')->and($b->linkIsExternal())->toBeTrue()
+        ->and($c->linkUrl())->toBeNull();
+});

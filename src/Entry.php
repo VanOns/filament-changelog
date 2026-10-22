@@ -5,6 +5,7 @@ namespace VanOns\FilamentChangelog;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
+use Throwable;
 
 final readonly class Entry
 {
@@ -24,6 +25,7 @@ final readonly class Entry
         public array $images = [],
         public array $refs = [],
         public array $categories = [],
+        public ?string $link = null,
         protected ?string $renderedHtml = null,
     ) {
     }
@@ -50,6 +52,32 @@ final readonly class Entry
     public function categoryTerms(): array
     {
         return array_map(Terms::category(...), $this->categories);
+    }
+
+    /**
+     * Where the entry's button goes: a URL or path as written, or the URL of a Filament page or resource
+     * in the current panel and tenant. Null when there's no link, or the page isn't in this panel.
+     */
+    public function linkUrl(): ?string
+    {
+        if ($this->link === null) {
+            return null;
+        }
+
+        if (str_starts_with($this->link, '/') || preg_match('#^https?://#i', $this->link)) {
+            return $this->link;
+        }
+
+        try {
+            return $this->link::getUrl();
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    public function linkIsExternal(): bool
+    {
+        return $this->link !== null && preg_match('#^https?://#i', $this->link) === 1;
     }
 
     public function slug(): string
@@ -87,6 +115,7 @@ final readonly class Entry
             'images' => $this->images,
             'refs' => $this->refs,
             'categories' => $this->categories,
+            'link' => $this->link,
             'html' => $this->html()->toHtml(),
         ];
     }
@@ -107,6 +136,7 @@ final readonly class Entry
             images: $data['images'],
             refs: $data['refs'],
             categories: $data['categories'] ?? [],
+            link: $data['link'] ?? null,
             renderedHtml: $data['html'] ?? null,
         );
     }

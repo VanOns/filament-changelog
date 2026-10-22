@@ -9,7 +9,7 @@ use Throwable;
 
 class EntryParser
 {
-    public const KEYS = ['title', 'date', 'type', 'category', 'version', 'highlight', 'image', 'refs'];
+    public const KEYS = ['title', 'date', 'type', 'category', 'version', 'highlight', 'image', 'link', 'refs'];
 
     public const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif'];
 
@@ -112,6 +112,13 @@ class EntryParser
             }
         }
 
+        $link = $data['link'] ?? null;
+
+        if ($link !== null && !static::isValidLink($link)) {
+            $errors[] = '`link` must be a Filament page or resource class, a path starting with /, or an http(s) URL.';
+            $link = null;
+        }
+
         $refs = $data['refs'] ?? [];
 
         if (!is_array($refs) || !array_is_list($refs)) {
@@ -166,7 +173,22 @@ class EntryParser
             images: array_values(array_unique($images)),
             refs: array_values(array_map(strval(...), array_filter($refs, is_scalar(...)))),
             categories: array_values(array_unique($categories)),
+            link: $link,
         ), [], $warnings);
+    }
+
+    public static function isValidLink(mixed $link): bool
+    {
+        if (!is_string($link) || $link === '') {
+            return false;
+        }
+
+        if (preg_match('#^(/(?!/)|https?://)#i', $link)) {
+            return true;
+        }
+
+        return class_exists($link)
+            && (is_subclass_of($link, \Filament\Pages\Page::class) || is_subclass_of($link, \Filament\Resources\Resource::class));
     }
 
     /**

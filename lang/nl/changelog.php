@@ -18,6 +18,7 @@ return [
     'show_more' => 'Meer tonen',
     'released_on' => 'Uitgebracht op :date',
     'unreleased' => 'Nog niet live',
+    'link' => 'Bekijken',
     'image_alt' => ':title (:number van :total)',
     'images' => [
         'previous' => 'Vorige afbeelding',
