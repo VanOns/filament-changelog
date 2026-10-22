@@ -1,0 +1,22 @@
+<?php
+
+return [
+    'title' => 'Wat is er nieuw',
+    'types' => [
+        'new' => 'Nieuw',
+        'improved' => 'Verbeterd',
+        'fixed' => 'Opgelost',
+    ],
+    'unread_marker' => 'Ongelezen',
+    'search' => 'Updates zoeken',
+    'no_results' => 'Geen updates gevonden voor “:search”.',
+    'clear_search' => 'Zoekopdracht wissen',
+    'show_more' => 'Meer tonen',
+    'released_on' => 'Uitgebracht op :date',
+    'empty' => [
+        'description' => 'Nieuwe functies en verbeteringen verschijnen hier.',
+    ],
+    'widget' => [
+        'view_all' => 'Alles bekijken',
+    ],
+];

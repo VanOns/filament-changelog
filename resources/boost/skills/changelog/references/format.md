@@ -1,0 +1,57 @@
+# Entry format
+
+One Markdown file per entry. This is also the contract the future Filament changelog package reads.
+
+## Location
+
+```
+resources/changelog/
+├ 2026-10-22-paginas-inplannen.md
+├ 2026-10-14-wijzigingen-als-concept.md
+└ images/
+   └ paginas-inplannen.webp
+```
+
+- File name: `<YYYY-MM-DD>-<slug>.md`. The date part equals the entry's `date`.
+- Slug: kebab-case, ASCII, in the entry's language, ≤ 5 words, no ticket keys.
+- Only `*.md` files directly in the folder are entries. Images go in `images/`.
+
+## File
+
+```markdown
+---
+title: "Pagina's inplannen"
+date: 2026-10-22 14:30
+type: new
+version: v2.9.1
+highlight: true
+image: images/paginas-inplannen.webp
+refs: [ELX-620, "#383", feature/ELX-620]
+---
+Je kunt een pagina nu op een later moment automatisch laten publiceren. Kies bij **Publicatiedatum** een datum en tijd.
+```
+
+| Key | Required | Value |
+|---|---|---|
+| `title` | yes | Double-quoted string (escape `"` as `\"`). Sentence case, ≤ ~6 words, no period. |
+| `date` | yes | `YYYY-MM-DD HH:MM`, 24h, app timezone. Always include the time: YAML reads a bare date as a timestamp. |
+| `type` | yes | `new` \| `improved` \| `fixed`. The package translates the badge. |
+| `version` | no | Release tag that contains the entry, e.g. `v2.9.1`. Only in projects that tag releases. Quote it when it looks like a number (`"2.1"`). |
+| `highlight` | no | `true` for big features; the package can feature these. About one per month at most. Omit when false. |
+| `image` | no | Path inside `images/`, relative to `resources/changelog/`, e.g. `images/name.webp`. PNG, JPG, GIF, WebP or AVIF (no SVG). The title is the alt text. |
+| `refs` | no | Internal: ticket keys, `"#<pr>"`, `"!<mr>"`, branch name. Used for dedupe, never shown. Quote values starting with `#` or `!`. |
+
+No other keys.
+
+## Order
+
+Newest `date` first. Same date and time: `highlight` first, then `new`, `improved`, `fixed`, then file name. To reorder entries on one day, change their times.
+
+## Body
+
+- Markdown subset: paragraphs, **bold**, bullet lists, links. No headings, HTML, tables, code or inline images (use `image`).
+- 1–3 sentences. Bullets only for launch and bundled entries.
+
+## Grouping (package)
+
+By `version` when entries have one, else by month. One language per project.

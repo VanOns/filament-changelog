@@ -1,0 +1,304 @@
+.fcl-changelog,
+.fcl-widget,
+.fcl-widget-empty {
+    --fcl-surface: #fff;
+    --fcl-ring: color-mix(in oklab, var(--gray-950) 5%, transparent);
+    --fcl-divider: var(--gray-100);
+    --fcl-text: var(--gray-950);
+    --fcl-muted: var(--gray-500);
+    --fcl-accent: var(--primary-600);
+    --fcl-highlight-surface: color-mix(in oklab, var(--primary-50) 70%, #fff);
+    --fcl-highlight-ring: color-mix(in oklab, var(--primary-600) 30%, transparent);
+    --fcl-hover: var(--gray-50);
+    --fcl-line: var(--gray-300);
+}
+
+.dark .fcl-changelog,
+.dark .fcl-widget,
+.dark .fcl-widget-empty {
+    --fcl-surface: var(--gray-900);
+    --fcl-ring: rgb(255 255 255 / 0.1);
+    --fcl-divider: rgb(255 255 255 / 0.05);
+    --fcl-text: #fff;
+    --fcl-muted: var(--gray-400);
+    --fcl-accent: var(--primary-400);
+    --fcl-highlight-surface: color-mix(in oklab, var(--primary-400) 8%, var(--gray-900));
+    --fcl-highlight-ring: color-mix(in oklab, var(--primary-400) 35%, transparent);
+    --fcl-hover: rgb(255 255 255 / 0.05);
+    --fcl-line: rgb(255 255 255 / 0.15);
+}
+
+/* Page */
+
+.fcl-changelog {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.fcl-search {
+    width: 100%;
+}
+
+@media (min-width: 40rem) {
+    .fcl-search {
+        width: 16rem;
+    }
+}
+
+.fcl-more {
+    display: flex;
+    justify-content: center;
+}
+
+.fcl-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 3rem 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-align: center;
+    color: var(--fcl-muted);
+}
+
+.fcl-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.fcl-group {
+    display: grid;
+    gap: 1rem;
+}
+
+@media (min-width: 64rem) {
+    .fcl-group {
+        grid-template-columns: 12rem minmax(0, 1fr);
+        gap: 2rem;
+    }
+
+    .fcl-group-header {
+        position: sticky;
+        top: 5rem;
+        align-self: start;
+    }
+}
+
+.fcl-group-title {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+    color: var(--fcl-text);
+}
+
+.fcl-group-description {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--fcl-muted);
+}
+
+.fcl-entries {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    min-width: 0;
+    padding-inline-start: 1.75rem;
+}
+
+.fcl-entries::before {
+    content: '';
+    position: absolute;
+    top: 0.625rem;
+    bottom: 0;
+    inset-inline-start: calc(0.3125rem - 0.5px);
+    border-inline-start: 1px dashed var(--fcl-line);
+}
+
+/* Side by side with the group headers, the line runs on through all groups */
+@media (min-width: 64rem) {
+    .fcl-group:not(:first-child) .fcl-entries::before {
+        top: 0;
+    }
+
+    .fcl-group:not(:last-child) .fcl-entries::before {
+        bottom: -2.5rem;
+    }
+}
+
+.fcl-entry-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    scroll-margin-top: 5rem;
+}
+
+.fcl-type-new {
+    --fcl-type: var(--success-500);
+}
+
+.fcl-type-improved {
+    --fcl-type: var(--info-500);
+}
+
+.fcl-type-fixed {
+    --fcl-type: var(--gray-400);
+}
+
+.fcl-entry-dot {
+    position: absolute;
+    top: 0.3125rem;
+    inset-inline-start: -1.75rem;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background: var(--fcl-type);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--fcl-type) 20%, transparent);
+}
+
+.fcl-entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--fcl-muted);
+}
+
+.fcl-entry-type {
+    font-weight: 500;
+    color: var(--fcl-text);
+}
+
+.fcl-entry {
+    padding: 1.25rem 1.5rem;
+    border-radius: 0.75rem;
+    background: var(--fcl-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 0 0 1px var(--fcl-ring);
+}
+
+.fcl-entry-highlight {
+    background: var(--fcl-highlight-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 0 0 1px var(--fcl-highlight-ring);
+}
+
+.fcl-entry-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.75rem;
+    color: var(--fcl-text);
+}
+
+.fcl-entry-highlight .fcl-entry-title {
+    font-size: 1.25rem;
+}
+
+.fcl-entry-body {
+    margin-top: 0.5rem;
+}
+
+.fcl-entry-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-top: 1rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 0 0 1px var(--fcl-ring);
+}
+
+.fcl-unread-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--fcl-accent);
+}
+
+.fcl-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}
+
+/* Widget */
+
+.fcl-widget {
+    display: flex;
+    flex-direction: column;
+    margin: -0.5rem -0.75rem;
+}
+
+.fcl-widget-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--fcl-text);
+}
+
+.fcl-widget-item:hover,
+.fcl-widget-item:focus-visible {
+    background: var(--fcl-hover);
+}
+
+.fcl-widget-title {
+    min-width: 0;
+    font-weight: 500;
+}
+
+.fcl-widget-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--fcl-muted);
+    white-space: nowrap;
+}
+
+.fcl-widget-empty {
+    font-size: 0.875rem;
+    color: var(--fcl-muted);
+}
+
+/* Unread dots: the topbar dot sits in Filament's badge slot, without its white background, on the icon's top-right corner */
+
+.fcl-topbar-btn > .fi-icon-btn-badge-ctn {
+    inset-inline-start: calc(100% - 0.375rem);
+    top: 0.375rem;
+    padding: 0;
+    background: transparent;
+}
+
+.fcl-topbar-dot,
+.fcl-menu-dot {
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--primary-600);
+}
+
+.fcl-menu-dot {
+    display: inline-block;
+    margin-inline-start: 0.5rem;
+    vertical-align: middle;
+}
+
+.dark .fcl-topbar-dot,
+.dark .fcl-menu-dot {
+    background: var(--primary-400);
+}

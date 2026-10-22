@@ -1,0 +1,165 @@
+<?php
+
+namespace VanOns\FilamentChangelog;
+
+use Carbon\CarbonImmutable;
+use Symfony\Component\Yaml\Exception\ParseException;
+use Symfony\Component\Yaml\Yaml;
+use Throwable;
+use VanOns\FilamentChangelog\Enums\EntryType;
+
+class EntryParser
+{
+    public const KEYS = ['title', 'date', 'type', 'version', 'highlight', 'image', 'refs'];
+
+    public const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif'];
+
+    public static function isSafeImagePath(string $image): bool
+    {
+        return preg_match('/^images\/[A-Za-z0-9_\/.-]+$/', $image) === 1
+            && !str_contains($image, '..')
+            && in_array(strtolower(pathinfo($image, PATHINFO_EXTENSION)), self::IMAGE_EXTENSIONS, true);
+    }
+
+    public function parse(string $path, string $directory): ParseResult
+    {
+        $file = basename($path);
+        $contents = str_replace("\r\n", "\n", (string) file_get_contents($path));
+
+        if (!preg_match('/\A---\n(.*?)\n---(?:\n(.*))?\z/s', $contents, $match)) {
+            return new ParseResult($file, null, ['Missing frontmatter: the file must start with a --- block.']);
+        }
+
+        try {
+            $data = Yaml::parse($match[1]);
+        } catch (ParseException $exception) {
+            return new ParseResult($file, null, ['Invalid frontmatter: ' . $exception->getMessage()]);
+        }
+
+        if (!is_array($data)) {
+            return new ParseResult($file, null, ['The frontmatter must contain keys like `title`, `date` and `type`.']);
+        }
+
+        $errors = [];
+        $warnings = [];
+        $body = trim($match[2] ?? '');
+
+        $title = $data['title'] ?? null;
+
+        if (!is_string($title) || trim($title) === '') {
+            $errors[] = '`title` is required.';
+        } elseif (mb_strlen($title) > 60) {
+            $warnings[] = 'The title is longer than 60 characters.';
+        } elseif (str_ends_with(trim($title), '.')) {
+            $warnings[] = 'The title ends with a period.';
+        }
+
+        $date = $this->parseDate($data['date'] ?? null, $errors);
+
+        $type = is_string($data['type'] ?? null) ? EntryType::tryFrom($data['type']) : null;
+
+        if (!$type) {
+            $errors[] = '`type` must be one of: new, improved, fixed.';
+        }
+
+        $version = $data['version'] ?? null;
+
+        if (is_int($version) || is_float($version)) {
+            $warnings[] = 'Quote `version`, YAML reads it as a number.';
+            $version = (string) $version;
+        } elseif ($version !== null && !is_string($version)) {
+            $errors[] = '`version` must be a tag name, e.g. v2.9.1.';
+        }
+
+        $highlight = $data['highlight'] ?? false;
+
+        if (!is_bool($highlight)) {
+            $errors[] = '`highlight` must be true or false.';
+        }
+
+        $image = $data['image'] ?? null;
+
+        if ($image !== null) {
+            if (!is_string($image) || !self::isSafeImagePath($image)) {
+                $errors[] = '`image` must be a PNG, JPG, GIF, WebP or AVIF file in images/, e.g. images/name.webp.';
+            } elseif (!is_file($directory . '/' . $image)) {
+                $errors[] = "Image not found: {$image}.";
+            }
+        }
+
+        $refs = $data['refs'] ?? [];
+
+        if (!is_array($refs) || !array_is_list($refs)) {
+            $errors[] = '`refs` must be a list.';
+            $refs = [];
+        }
+
+        foreach (array_diff(array_keys($data), self::KEYS) as $key) {
+            $warnings[] = "Unknown key `{$key}`.";
+        }
+
+        if (!preg_match('/^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/', $file, $name)) {
+            $errors[] = 'The file name must be YYYY-MM-DD-slug.md, with a lowercase slug of letters, digits and dashes.';
+        } elseif ($date && $name[1] !== $date->format('Y-m-d')) {
+            $errors[] = "The file name date {$name[1]} doesn't match `date` {$date->format('Y-m-d')}.";
+        }
+
+        if ($body === '') {
+            $errors[] = 'The body is empty.';
+        }
+
+        if (preg_match('/^#{1,6}\s/m', $body)) {
+            $warnings[] = 'The body contains a heading; use plain paragraphs.';
+        }
+
+        if (preg_match('/<[a-z][^>]*>/i', $body)) {
+            $warnings[] = 'The body contains HTML, which is stripped.';
+        }
+
+        if (preg_match('/^\s*\|.*\|\s*$/m', $body)) {
+            $warnings[] = 'The body contains a table.';
+        }
+
+        if ($errors !== []) {
+            return new ParseResult($file, null, $errors, $warnings);
+        }
+
+        return new ParseResult($file, new Entry(
+            file: $file,
+            title: trim($title),
+            date: $date,
+            type: $type,
+            body: $body,
+            version: $version,
+            highlight: $highlight,
+            image: $image,
+            refs: array_values(array_map(strval(...), array_filter($refs, is_scalar(...)))),
+        ), [], $warnings);
+    }
+
+    /**
+     * @param  list<string>  $errors
+     */
+    protected function parseDate(mixed $value, array &$errors): ?CarbonImmutable
+    {
+        if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $value)) {
+            $errors[] = '`date` must be YYYY-MM-DD HH:MM, with a time and without seconds.';
+
+            return null;
+        }
+
+        try {
+            $date = CarbonImmutable::createFromFormat('Y-m-d H:i', $value, config('app.timezone'));
+        } catch (Throwable) {
+            $date = null;
+        }
+
+        if (!$date || $date->format('Y-m-d H:i') !== $value) {
+            $errors[] = "`date` {$value} is not a valid date.";
+
+            return null;
+        }
+
+        return $date;
+    }
+}

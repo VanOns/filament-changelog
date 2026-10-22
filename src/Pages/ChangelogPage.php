@@ -1,0 +1,143 @@
+<?php
+
+namespace VanOns\FilamentChangelog\Pages;
+
+use BackedEnum;
+use Filament\Facades\Filament;
+use Filament\Pages\Page;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\Url;
+use UnitEnum;
+use VanOns\FilamentChangelog\Changelog;
+use VanOns\FilamentChangelog\Entry;
+use VanOns\FilamentChangelog\FilamentChangelogPlugin;
+
+class ChangelogPage extends Page
+{
+    #[Url(except: '')]
+    public string $search = '';
+
+    #[Locked]
+    public int $visible = 50;
+
+    protected static ?string $slug = 'changelog';
+
+    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-megaphone';
+
+    protected string $view = 'filament-changelog::pages.changelog';
+
+    protected int $perPage = 50;
+
+    public static function canAccess(): bool
+    {
+        return FilamentChangelogPlugin::current()->isAuthorized();
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return FilamentChangelogPlugin::current()->hasNavigation();
+    }
+
+    public static function getNavigationGroup(): string | UnitEnum | null
+    {
+        return FilamentChangelogPlugin::current()->getNavigationGroup();
+    }
+
+    public static function getNavigationSort(): ?int
+    {
+        return FilamentChangelogPlugin::current()->getNavigationSort() ?? parent::getNavigationSort();
+    }
+
+    public static function getNavigationIcon(): string | BackedEnum | Htmlable | null
+    {
+        return FilamentChangelogPlugin::current()->getNavigationIcon() ?? parent::getNavigationIcon();
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('filament-changelog::changelog.title');
+    }
+
+    public function getTitle(): string | Htmlable
+    {
+        return __('filament-changelog::changelog.title');
+    }
+
+    /**
+     * What the browser needs to tell which entries are unread. The moment the user last
+     * opened the page lives in localStorage under `key`; without it, entries newer than
+     * `fallback` count as unread.
+     *
+     * @return array{key: string, newest: int, fallback: int}|null
+     */
+    public static function unreadState(): ?array
+    {
+        $user = Filament::auth()->user();
+        $entries = app(Changelog::class)->entries();
+
+        if (!$user || $entries === [] || !FilamentChangelogPlugin::current()->isUnreadEnabled()) {
+            return null;
+        }
+
+        return [
+            'key' => 'filament-changelog.last-opened.' . substr(sha1($user::class . ':' . $user->getAuthIdentifier()), 0, 16),
+            'newest' => $entries[0]->date->getTimestamp(),
+            'fallback' => now()->subDays((int) config('filament-changelog.unread.initial_days', 30))->getTimestamp(),
+        ];
+    }
+
+    public function getImageUrl(Entry $entry): ?string
+    {
+        if ($entry->image === null) {
+            return null;
+        }
+
+        return Filament::getCurrentPanel()?->route('changelog.image', ['path' => $entry->image]);
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->visible = $this->perPage;
+    }
+
+    public function showMore(): void
+    {
+        $this->visible += $this->perPage;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getViewData(): array
+    {
+        $changelog = app(Changelog::class);
+        $entries = $this->filterEntries($changelog->entries());
+
+        return [
+            'hasEntries' => $changelog->entries() !== [],
+            'groups' => $changelog->groups(array_slice($entries, 0, $this->visible)),
+            'remaining' => max(0, count($entries) - $this->visible),
+            'unread' => static::unreadState(),
+        ];
+    }
+
+    /**
+     * @param  list<Entry>  $entries
+     * @return list<Entry>
+     */
+    protected function filterEntries(array $entries): array
+    {
+        $search = Str::lower(trim($this->search));
+
+        if ($search === '') {
+            return $entries;
+        }
+
+        return array_values(array_filter(
+            $entries,
+            fn (Entry $entry): bool => Str::contains(Str::lower($entry->title . ' ' . $entry->body), $search),
+        ));
+    }
+}

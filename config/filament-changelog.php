@@ -1,0 +1,60 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Path
+    |--------------------------------------------------------------------------
+    |
+    | The folder that holds the changelog entries: one Markdown file per
+    | entry, with screenshots in an `images` subfolder. See the docs for the
+    | entry format, or validate it with `php artisan changelog:validate`.
+    |
+    */
+
+    'path' => resource_path('changelog'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cache
+    |--------------------------------------------------------------------------
+    |
+    | Parsed entries are cached until a file in the folder changes. Set to
+    | false to parse the entries on every request.
+    |
+    */
+
+    'cache' => true,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Permission
+    |--------------------------------------------------------------------------
+    |
+    | The gate ability a user needs to open the changelog. Null allows every
+    | user of the panel. A closure set with the plugin's `authorize()` method
+    | takes precedence.
+    |
+    */
+
+    'permission' => null,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Unread
+    |--------------------------------------------------------------------------
+    |
+    | A dot on the topbar button shows there are entries the user hasn't seen.
+    | The moment a user last opened the changelog is kept in the browser's
+    | localStorage, so nothing is stored on the server. Users who never opened
+    | it see the entries of the last `initial_days` days as new.
+    |
+    */
+
+    'unread' => [
+        'enabled' => true,
+        'initial_days' => 30,
+    ],
+
+];

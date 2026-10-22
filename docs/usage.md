@@ -1,0 +1,92 @@
+# Usage
+
+## Panel
+
+Register the plugin in your panel provider:
+
+```php
+use VanOns\FilamentChangelog\FilamentChangelogPlugin;
+
+$panel->plugins([
+    FilamentChangelogPlugin::make(),
+]);
+```
+
+This adds a **What's new** page to the panel and a button to it left of the user menu. The button shows a dot when there are entries the user hasn't seen yet. The page lists the entries newest first, grouped by release when entries have a `version`, and by month otherwise. Highlighted entries stand out, and entries added since the user's previous visit are marked. A search field in the header filters on title and text. The page shows 50 entries, with a **Show more** button for the rest.
+
+### Options
+
+```php
+FilamentChangelogPlugin::make()
+    // Button left of the user menu (on by default):
+    ->topbarButton(false)
+
+    // Sidebar navigation item (off by default, all accept a closure):
+    ->navigation()
+    ->navigationGroup('Help')
+    ->navigationSort(100)
+    ->navigationIcon('heroicon-o-megaphone')
+
+    // "What's new" item in the user menu, with a dot for unread entries:
+    ->userMenuItem()
+
+    // Latest changes widget on the dashboard (off by default):
+    ->dashboardWidget()
+
+    // Unread dots, overrides the `unread.enabled` config value:
+    ->unread(false)
+
+    // Who can open the page, overrides the `permission` config value:
+    ->authorize(fn (): bool => auth()->user()->isAdmin()),
+```
+
+The page title and labels come from the language files (`What's new` / `Wat is er nieuw`). Publish them to change the wording.
+
+## Unread entries
+
+The topbar button and the user menu item show a dot when entries were added since the user last opened the page. On the page, those entries are marked too. Opening the page clears the dot.
+
+The moment a user last opened the page is kept in the browser's localStorage, under `filament-changelog.last-opened.<hash of the user>`, so nothing is stored on the server. It's per browser: on another device, or after clearing browser data, the dot comes back. To see the dot again while testing, remove that key in the browser's dev tools.
+
+```php
+// config/filament-changelog.php
+'unread' => [
+    'enabled' => true,
+    'initial_days' => 30,
+],
+```
+
+Users who never opened the page see the entries of the last `initial_days` days as new.
+
+## Dashboard widget
+
+`->dashboardWidget()` adds a widget with the five newest entries and a link to the page. To place it yourself, register `VanOns\FilamentChangelog\Widgets\LatestChangesWidget` on your dashboard instead.
+
+## Authorization
+
+By default every user of the panel can open the page. Set a gate ability in the config to restrict it:
+
+```php
+'permission' => 'view changelog',
+```
+
+Or authorize per panel with a closure, which takes precedence over the config permission:
+
+```php
+FilamentChangelogPlugin::make()
+    ->authorize(fn (): bool => auth()->user()->can('view changelog')),
+```
+
+## Caching
+
+Parsed entries are cached until a file in the changelog folder changes, so editing or adding an entry shows up right away. Set `cache` to `false` in the config to parse the entries on every request.
+
+## Validating entries
+
+Check every entry against the [entry format](entries.md):
+
+```bash
+php artisan changelog:validate
+```
+
+The command lists errors and warnings per file and exits with a non-zero code when an entry is invalid, so it can run in CI. Invalid entries never break the page: they're left out and logged as a warning.

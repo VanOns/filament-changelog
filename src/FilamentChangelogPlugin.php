@@ -1,0 +1,254 @@
+<?php
+
+namespace VanOns\FilamentChangelog;
+
+use BackedEnum;
+use Closure;
+use Filament\Actions\Action;
+use Filament\Contracts\Plugin;
+use Filament\Facades\Filament;
+use Filament\Panel;
+use Filament\Support\Concerns\EvaluatesClosures;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\HtmlString;
+use UnitEnum;
+use VanOns\FilamentChangelog\Http\Controllers\ImageController;
+use VanOns\FilamentChangelog\Pages\ChangelogPage;
+use VanOns\FilamentChangelog\Widgets\LatestChangesWidget;
+
+class FilamentChangelogPlugin implements Plugin
+{
+    use EvaluatesClosures;
+
+    protected bool $topbarButton = true;
+
+    protected bool | Closure $navigation = false;
+
+    protected string | UnitEnum | Closure | null $navigationGroup = null;
+
+    protected int | Closure | null $navigationSort = null;
+
+    protected string | BackedEnum | Closure | null $navigationIcon = null;
+
+    protected bool $userMenuItem = false;
+
+    protected bool $dashboardWidget = false;
+
+    protected bool | Closure | null $unread = null;
+
+    protected ?Closure $authorization = null;
+
+    public static function make(): static
+    {
+        return app(static::class);
+    }
+
+    /**
+     * The plugin of the current panel, or a default instance when the panel doesn't have it.
+     */
+    public static function current(): static
+    {
+        $plugin = Filament::getCurrentPanel()?->hasPlugin('filament-changelog')
+            ? Filament::getCurrentPanel()->getPlugin('filament-changelog')
+            : null;
+
+        return $plugin instanceof static ? $plugin : static::make();
+    }
+
+    public function getId(): string
+    {
+        return 'filament-changelog';
+    }
+
+    /**
+     * Show a button left of the user menu, with a dot when there are unread entries.
+     */
+    public function topbarButton(bool $condition = true): static
+    {
+        $this->topbarButton = $condition;
+
+        return $this;
+    }
+
+    /**
+     * Add the page to the sidebar navigation.
+     */
+    public function navigation(bool | Closure $condition = true): static
+    {
+        $this->navigation = $condition;
+
+        return $this;
+    }
+
+    public function navigationGroup(string | UnitEnum | Closure | null $group): static
+    {
+        $this->navigationGroup = $group;
+
+        return $this;
+    }
+
+    public function navigationSort(int | Closure | null $sort): static
+    {
+        $this->navigationSort = $sort;
+
+        return $this;
+    }
+
+    public function navigationIcon(string | BackedEnum | Closure | null $icon): static
+    {
+        $this->navigationIcon = $icon;
+
+        return $this;
+    }
+
+    /**
+     * Add a "What's new" item, with a dot for unread entries, to the user menu.
+     */
+    public function userMenuItem(bool $condition = true): static
+    {
+        $this->userMenuItem = $condition;
+
+        return $this;
+    }
+
+    /**
+     * Add the latest changes widget to the dashboard.
+     */
+    public function dashboardWidget(bool $condition = true): static
+    {
+        $this->dashboardWidget = $condition;
+
+        return $this;
+    }
+
+    /**
+     * Toggle the unread dots. Defaults to the `unread.enabled` config value.
+     */
+    public function unread(bool | Closure $condition = true): static
+    {
+        $this->unread = $condition;
+
+        return $this;
+    }
+
+    public function authorize(Closure $callback): static
+    {
+        $this->authorization = $callback;
+
+        return $this;
+    }
+
+    public function register(Panel $panel): void
+    {
+        $panel->pages([
+            ChangelogPage::class,
+        ]);
+
+        $panel->authenticatedRoutes(function (): void {
+            Route::get('changelog/{path}', ImageController::class)
+                ->where('path', 'images/.+')
+                ->name('changelog.image');
+        });
+
+        // Search sits in the page header, level with the title.
+        $panel->renderHook(
+            PanelsRenderHook::PAGE_HEADER_ACTIONS_AFTER,
+            fn (): View | string => app(Changelog::class)->entries() !== [] ? view('filament-changelog::search') : '',
+            scopes: ChangelogPage::class,
+        );
+
+        if ($this->topbarButton) {
+            $panel->renderHook(
+                PanelsRenderHook::USER_MENU_BEFORE,
+                fn (): View | string => ChangelogPage::canAccess() ? $this->renderTopbarButton() : '',
+            );
+        }
+
+        if ($this->dashboardWidget) {
+            $panel->widgets([
+                LatestChangesWidget::class,
+            ]);
+        }
+
+        if ($this->userMenuItem) {
+            $panel->userMenuItems([
+                'changelog' => Action::make('changelog')
+                    ->label(fn (): Htmlable => $this->renderUserMenuLabel())
+                    ->icon(fn (): string | BackedEnum | Htmlable | null => ChangelogPage::getNavigationIcon())
+                    ->url(fn (): string => ChangelogPage::getUrl())
+                    ->visible(fn (): bool => ChangelogPage::canAccess()),
+            ]);
+        }
+    }
+
+    public function boot(Panel $panel): void
+    {
+    }
+
+    protected function renderTopbarButton(): View
+    {
+        return view('filament-changelog::topbar-button', [
+            'url' => ChangelogPage::getUrl(),
+            'icon' => ChangelogPage::getNavigationIcon(),
+            'label' => __('filament-changelog::changelog.title'),
+            'unread' => ChangelogPage::unreadState(),
+        ]);
+    }
+
+    /**
+     * The title, followed by a dot the browser shows when there are unread entries.
+     */
+    protected function renderUserMenuLabel(): Htmlable
+    {
+        $state = ChangelogPage::unreadState();
+        $dot = $state ? view('filament-changelog::partials.unread-dot', ['state' => $state, 'class' => 'fcl-menu-dot'])->render() : '';
+
+        return new HtmlString(e(__('filament-changelog::changelog.title')) . $dot);
+    }
+
+    public function hasNavigation(): bool
+    {
+        return (bool) $this->evaluate($this->navigation);
+    }
+
+    public function getNavigationGroup(): string | UnitEnum | null
+    {
+        return $this->evaluate($this->navigationGroup);
+    }
+
+    public function getNavigationSort(): ?int
+    {
+        return $this->evaluate($this->navigationSort);
+    }
+
+    public function getNavigationIcon(): string | BackedEnum | null
+    {
+        return $this->evaluate($this->navigationIcon);
+    }
+
+    public function isUnreadEnabled(): bool
+    {
+        return (bool) $this->evaluate($this->unread ?? config('filament-changelog.unread.enabled', true));
+    }
+
+    public function isAuthorized(): bool
+    {
+        if ($this->authorization) {
+            return (bool) $this->evaluate($this->authorization);
+        }
+
+        $permission = config('filament-changelog.permission');
+
+        if (!$permission) {
+            return true;
+        }
+
+        $user = Filament::auth()->user();
+
+        return $user !== null && Gate::forUser($user)->allows($permission);
+    }
+}
