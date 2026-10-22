@@ -175,32 +175,39 @@
     padding-inline-start: 2.5rem;
 }
 
-.fcl-entries::before {
-    content: '';
-    position: absolute;
-    top: 1.875rem;
-    bottom: 0;
-    inset-inline-start: calc(0.75rem - 0.5px);
-    border-inline-start: 1px dashed var(--fcl-line);
-}
-
-/* Side by side with the group headers, the line runs on through all groups */
-@media (min-width: 64rem) {
-    .fcl-group:not(:first-child) .fcl-entries::before {
-        top: 0;
-    }
-
-    .fcl-group:not(:last-child) .fcl-entries::before {
-        bottom: -2.5rem;
-    }
-}
-
 .fcl-entry-item {
     position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     scroll-margin-top: 5rem;
+}
+
+/* The line runs from each dot to the next one (2rem gap below), and stops at the last dot */
+.fcl-entry-item::before {
+    content: '';
+    position: absolute;
+    top: 2.125rem;
+    bottom: -4.125rem;
+    inset-inline-start: calc(-1.75rem - 0.5px);
+    border-inline-start: 1px dashed var(--fcl-line);
+}
+
+.fcl-entry-item-dated::before {
+    top: 1.875rem;
+    bottom: -3.875rem;
+}
+
+.fcl-entry-item:last-child::before {
+    display: none;
+}
+
+/* Side by side with the group headers, the line runs on to the first dot of the next group */
+@media (min-width: 64rem) {
+    .fcl-group:not(:last-child) .fcl-entry-item:last-child::before {
+        display: block;
+        bottom: -4.5rem;
+    }
 }
 
 .fcl-entry-dot {
