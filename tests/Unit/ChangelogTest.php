@@ -82,6 +82,25 @@ it('filters on search, type and category', function () {
         ->and($files($changelog->filter(type: 'fixed', category: 'website')))->toBe([]);
 });
 
+it('searches every word in the title, text and version, ignoring case, accents and punctuation', function (string $search, array $expected) {
+    writeEntry($this->directory, '2026-09-02-blocks.md', "title: \"Blokken Hero home, Situaties en Stappen\"\ndate: 2026-09-02 10:00\ntype: new", "Je voegt nu **Hero home** toe aan pagina's. Ook bij categorieën.");
+
+    config(['filament-changelog.show_unreleased' => true]);
+
+    $files = array_map(fn (Entry $entry): string => $entry->file, app(Changelog::class)->filter(search: $search));
+
+    expect($files)->toBe($expected);
+})->with([
+    'words in any order' => ['stappen blokken', ['2026-09-02-blocks.md']],
+    'across punctuation' => ['hero home situaties', ['2026-09-02-blocks.md']],
+    'without the apostrophe' => ['paginas', ['2026-09-02-blocks.md']],
+    'with the apostrophe' => ["pagina's", ['2026-09-02-blocks.md']],
+    'without accents' => ['categorieen', ['2026-09-02-blocks.md']],
+    'case and prefix' => ['HERO situ', ['2026-09-02-blocks.md']],
+    'version' => ['v2.0', ['2026-10-01-new.md']],
+    'a word that is missing' => ['blokken menu', []],
+]);
+
 it('offers only the types and categories the entries use', function () {
     config(['filament-changelog.show_unreleased' => true]);
 

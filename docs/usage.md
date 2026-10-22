@@ -12,7 +12,7 @@ $panel->plugins([
 ]);
 ```
 
-This adds a **What's new** page to the panel and a button to it left of the user menu. The button shows a dot when there are entries the user hasn't seen yet. The page lists the entries newest first, grouped by release when entries have a `version`, and by day otherwise. On wide screens, the group's date or version stays in view on the left while scrolling. Highlighted entries stand out, and entries added since the user's previous visit are marked. A search field in the header filters on title and text. Next to it are a category filter, when entries have categories, and a type filter, when entries use more than one type. Entries without a category only show when no category is selected. The page shows 50 entries, with a **Show more** button for the rest.
+This adds a **What's new** page to the panel and a button to it left of the user menu. The button shows a dot when there are entries the user hasn't seen yet. The page lists the entries newest first, grouped by release when entries have a `version`, and by day otherwise. On wide screens, the group's date or version stays in view on the left while scrolling. Highlighted entries stand out, and entries added since the user's previous visit are marked. A search field in the header finds entries whose title, text or version contain every word you type, in any order; case, accents and punctuation don't matter. Next to it are a category filter, when entries have categories, and a type filter, when entries use more than one type. Entries without a category only show when no category is selected. The page shows 50 entries, with a **Show more** button for the rest.
 
 ### Options
 

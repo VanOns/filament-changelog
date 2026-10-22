@@ -46,21 +46,53 @@ class Changelog
     }
 
     /**
-     * Entries matching a search on title and text, a type and a category; empty values match everything.
+     * Entries matching a search, a type and a category; empty values match everything.
+     * The search finds entries whose title, text or version contain every word, in any order.
      *
      * @param  list<Entry>|null  $entries  defaults to all entries
      * @return list<Entry>
      */
     public function filter(?array $entries = null, string $search = '', string $type = '', string $category = ''): array
     {
-        $search = Str::lower(trim($search));
+        $words = array_filter(explode(' ', static::searchable($search)));
 
         return array_values(array_filter(
             $entries ?? $this->entries(),
-            fn (Entry $entry): bool => ($search === '' || Str::contains(Str::lower($entry->title . ' ' . $entry->body), $search))
+            fn (Entry $entry): bool => $this->matches($entry, $words)
                 && ($type === '' || $entry->type === $type)
                 && ($category === '' || in_array($category, $entry->categories, true)),
         ));
+    }
+
+    /**
+     * Lowercase ASCII words, so case, accents, punctuation and Markdown don't matter:
+     * "Pagina's **inplannen**" and "paginas inplannen" match. Apostrophes join a word instead of splitting it.
+     */
+    public static function searchable(string $text): string
+    {
+        $text = str_replace(["'", '’', '‘', '`'], '', Str::lower(Str::ascii($text)));
+
+        return trim((string) preg_replace('/[^a-z0-9]+/', ' ', $text));
+    }
+
+    /**
+     * @param  array<string>  $words
+     */
+    protected function matches(Entry $entry, array $words): bool
+    {
+        if ($words === []) {
+            return true;
+        }
+
+        $haystack = static::searchable($entry->title . ' ' . $entry->body . ' ' . $entry->version);
+
+        foreach ($words as $word) {
+            if (!str_contains($haystack, $word)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
