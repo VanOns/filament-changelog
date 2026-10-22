@@ -71,7 +71,7 @@ The package ships a Boost guideline and a `changelog` skill for AI agents. Insta
 
 - `/changelog` drafts entries for changes since the last entry
 - `/changelog init` builds a first changelog from git history
-- `/changelog setup` adds the release command to your deploy, or sets up a manual release routine, and offers the changelog entry check
+- `/changelog setup` asks what to set up: the release command in your deploy (or a manual release routine), the changelog entry check, the dashboard widget, or several. `/changelog setup release`, `/changelog setup entry-check` and `/changelog setup widget` do one part directly
 
 ## Documentation
 

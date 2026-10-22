@@ -39,7 +39,7 @@ Outside production, unreleased entries are shown at the top of the page, under *
 
 The rule for every setup: **run the command once per release, and commit the result.** Pick the one that fits how your project goes live.
 
-With the package's Boost skill installed, `/changelog setup` in Claude Code detects how the project goes live, asks which setup to use and adds it. It also offers the [changelog entry check](changelog-entry-check.md), which makes sure pull requests come with an entry.
+With the package's Boost skill installed, `/changelog setup release` in Claude Code detects how the project goes live, asks which setup to use and adds it. `/changelog setup` without a part also offers the [changelog entry check](changelog-entry-check.md), which makes sure pull requests come with an entry.
 
 ### 1. Date when writing
 
@@ -71,7 +71,7 @@ git push
 
 ### 4. In a GitHub Actions deploy workflow
 
-When a GitHub Actions workflow builds and deploys the site, release in that workflow. Commit before the build, so the dated entries are what gets deployed, and push at the end, so a failed deploy doesn't push anything and the next deploy dates the entries again.
+When a GitHub Actions workflow builds and deploys the site, release in that workflow, before the build. The dates are pushed before anything is deployed: when the push fails, the deploy stops, so the site never has dates that aren't in the repository.
 
 ```yaml
 permissions:
@@ -93,15 +93,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898094+github-actions[bot]@users.noreply.github.com"
           git commit -m "Release changelog entries"
+          git push origin HEAD:${{ github.ref_name }}
 
       # ... build assets and deploy ...
-
-      - name: Push changelog release
-        run: |
-          [ "$(git rev-parse HEAD)" = "${{ github.sha }}" ] && exit 0
-          git pull --rebase origin ${{ github.ref_name }}
-          git push origin HEAD:${{ github.ref_name }}
 ```
+
+The push doesn't pull first: that would deploy commits pushed while the deploy was starting. When the branch moved in the meantime, the push fails; run the deploy again. When the deploy fails after the push, the entries keep that moment as their date.
 
 A push with the default `GITHUB_TOKEN` doesn't start other workflows, so this doesn't trigger another deploy.
 
@@ -189,15 +186,9 @@ Same idea as setup 4: in the deploy job, after `composer install` and before the
 ```yaml
     - php artisan changelog:release
     - git add -A resources/changelog
-    - git diff --cached --quiet || git -c user.name="Changelog" -c user.email="changelog@example.com" commit -m "Release changelog entries"
-```
-
-And at the end of the job:
-
-```yaml
     - |
-      if [ "$(git rev-parse HEAD)" != "$CI_COMMIT_SHA" ]; then
-        git pull --rebase origin "$CI_COMMIT_BRANCH"
+      if ! git diff --cached --quiet; then
+        git -c user.name="Changelog" -c user.email="changelog@example.com" commit -m "Release changelog entries"
         git push -o ci.skip "https://oauth2:${CHANGELOG_PUSH_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" "HEAD:${CI_COMMIT_BRANCH}"
       fi
 ```

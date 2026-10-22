@@ -1,7 +1,7 @@
 ---
 name: changelog
-description: "Write and maintain a client-facing changelog for a Laravel/Filament app: short, plain-language entries for the client's CMS users (not developers), one Markdown file per entry in resources/changelog/, later listed on a Filament page by a package. Detects user-visible changes (Filament resources, pages, fields, actions, labels, front-end, emails) in the current work, branch, commits, merged PRs/MRs and releases, drafts each entry in the language, formality and style of the existing entries, and asks per change whether to add it. `init` builds the first changelog from git history, PRs and releases and installs a guideline so Claude offers an entry after every user-visible change. `setup` sets up `php artisan changelog:release` in the project's production deploy (or a manual release routine), so entries get their date when they go live, and offers a GitHub Actions check that pull requests changing what users see come with an entry. Uses only existing commands (git, gh, glab, MCP). Use when the user invokes /changelog, asks to add something to the changelog, wants release notes or a 'what's new' for the client, wants a changelog set up, wants changelog entries dated on release or the release command added to a deploy workflow, or wants pull requests checked for a changelog entry. Not for a package's developer CHANGELOG.md or release-drafter notes."
-argument-hint: "[init | add <description> | since <date|ref> | setup]"
+description: "Write and maintain a client-facing changelog for a Laravel/Filament app: short, plain-language entries for the client's CMS users (not developers), one Markdown file per entry in resources/changelog/, later listed on a Filament page by a package. Detects user-visible changes (Filament resources, pages, fields, actions, labels, front-end, emails) in the current work, branch, commits, merged PRs/MRs and releases, drafts each entry in the language, formality and style of the existing entries, and asks per change whether to add it. `init` builds the first changelog from git history, PRs and releases and installs a guideline so Claude offers an entry after every user-visible change. `setup` sets up, one or both: `setup release` puts `php artisan changelog:release` in the project's production deploy (or a manual release routine), so entries get their date when they go live; `setup entry-check` adds a GitHub Actions check that pull requests changing what users see come with an entry; `setup widget` puts the latest changes widget on the dashboard. Uses only existing commands (git, gh, glab, MCP). Use when the user invokes /changelog, asks to add something to the changelog, wants release notes or a 'what's new' for the client, wants a changelog set up, wants changelog entries dated on release or the release command added to a deploy workflow, wants pull requests checked for a changelog entry, or wants the changelog widget on the dashboard. Not for a package's developer CHANGELOG.md or release-drafter notes."
+argument-hint: "[init | add <description> | since <date|ref> | setup [release | entry-check | widget]]"
 ---
 
 # /changelog
@@ -16,7 +16,7 @@ Modes:
 | `since <date\|ref>` | Same, from a given date, tag or commit |
 | `add <description>` | Detect → Draft one entry → **ask** → Write → Report. Without a description: the work just done in this conversation (the guideline flow) |
 | `init` | Detect → Language + range → History → Cluster → Proposal → **pick** → 3 samples → **OK** → Write → Guideline → Report |
-| `setup` | Detect go-live flow → **ask where** → Apply → **entry check?** → Record → Report (step 10). Sets up dating entries on release and, if wanted, the pull request entry check; changes no entries |
+| `setup [release \| entry-check \| widget]` | Detect → **pick parts** (no part given) → Release: **ask where** → Apply → Record · Entry check: **block or warn** → Write · Widget: **ask position** → Add → Report (step 10). Changes no entries |
 
 Skill files (resolve against the skill's base directory). Read `format.md` and `style.md` before drafting anything:
 - `references/format.md`: the entry file contract, also the contract for the future package.
@@ -200,12 +200,18 @@ Keep it short:
 
 ## 10. Setup
 
-Sets up `php artisan changelog:release`, so entries written as `date: unreleased` get their date when they go live. The setups and snippets are in the package's `docs/releasing.md` (`vendor/van-ons/filament-changelog/docs/releasing.md`, else https://github.com/VanOns/filament-changelog/blob/main/docs/releasing.md). Read it first; setup numbers below refer to it. Then it offers the changelog entry check on pull requests, from `docs/changelog-entry-check.md` in the same place.
+Three parts, each on its own or together:
+
+- **Release** (`setup release`): `php artisan changelog:release`, so entries written as `date: unreleased` get their date when they go live. Setups and snippets: the package's `docs/releasing.md` (`vendor/van-ons/filament-changelog/docs/releasing.md`, else https://github.com/VanOns/filament-changelog/blob/main/docs/releasing.md). Setup numbers below refer to it.
+- **Entry check** (`setup entry-check`): a GitHub Actions check that pull requests changing what users see come with an entry, from `docs/changelog-entry-check.md` in the same place.
+- **Widget** (`setup widget`): the latest changes widget on the dashboard, from `docs/dashboard-widget.md` in the same place.
+
+Read the doc of each chosen part first.
 
 ### Detect
 
-- **Package**: `van-ons/filament-changelog` in `composer.json`, else stop and suggest installing it. `php artisan changelog:release --dry-run` fails with "not defined" → the installed version is too old. Tell the user to update the package before the next deploy; the deploy step fails without it.
-- **Already set up**: `grep -rn "changelog:release" .github/workflows .gitlab-ci.yml deploy.php Envoy.blade.php .ai/guidelines CLAUDE.md AGENTS.md`. Found → say where and go to the entry check, unless the user wants to change it.
+- **Package**: `van-ons/filament-changelog` in `composer.json`, else stop and suggest installing it. Release part: `php artisan changelog:release --dry-run` fails with "not defined" → the installed version is too old. Tell the user to update the package before the next deploy; the deploy step fails without it.
+- **Release already set up**: `grep -rn "changelog:release" .github/workflows .gitlab-ci.yml deploy.php Envoy.blade.php .ai/guidelines CLAUDE.md AGENTS.md`. Found → say where and skip the release part, unless the user wants to change it.
 - **Deploy workflows**:
   - GitHub Actions, per file in `.github/workflows/`: `name`, trigger (`on:`), target (production, staging or development, from the name, `environment:` or branch), and how it deploys: **in the runner** (`composer install`, then rsync, scp or an artifact) or **on the server** (SSH with `git pull`, a Forge/Ploi/Envoyer webhook, Deployer).
   - GitLab CI: `.gitlab-ci.yml` jobs in a deploy stage or with an `environment:`.
@@ -213,9 +219,21 @@ Sets up `php artisan changelog:release`, so entries written as `date: unreleased
 - **Branches**: default branch, `develop`, version tags, GitHub releases (`gh release list --limit 5`).
 - **Timezone**: `timezone` in `config/app.php`. Read from the `.env` → the CI step needs `APP_TIMEZONE`.
 - **Entry check**: only for GitHub repos (origin on github.com). Already there when `grep -rlE "changelog-entry-check|resources/changelog" .github/workflows` finds a pull request workflow. Note which user-facing paths exist: `app/Filament`, `app/Livewire`, `app/Mail`, `app/Notifications`, `resources/views`, `resources/js`, `resources/css`, `lang`.
+- **Widget**: panel providers with `FilamentChangelogPlugin::make()` (`grep -rln "FilamentChangelogPlugin" app/Providers`). Already there when the plugin call has `->dashboardWidget()` or `LatestChangesWidget` appears in `app/`. Per panel: its dashboard page (a class extending `Filament\Pages\Dashboard` that overrides `getWidgets()` is a custom dashboard), `discoverWidgets()` paths, and the dashboard's widgets with their `$sort`.
 - **Branch protection** (GitHub, `gh` available): `gh api repos/{owner}/{repo}/rules/branches/<branch>` and `gh api repos/{owner}/{repo}/branches/<branch>/protection` (404 = not protected). Without `gh`, mention it as something to check.
 
-### Ask
+### Choose parts
+
+- `setup release` or `setup entry-check` → only that part.
+- `setup` alone → AskUserQuestion with multiSelect: "What do you want to set up?"
+  - **Release dates on deploy**: entries get their date when they go live.
+  - **Changelog entry check on pull requests**: only for GitHub repos; leave the option out otherwise.
+  - **Dashboard widget**: the latest changes on the dashboard.
+
+  Say in an option's description when that part is already set up, and where.
+- Run the chosen parts in this order: Release (ask, apply, record), Entry check, Widget. One Report at the end.
+
+### Release: ask
 
 Always ask before changing anything: one AskUserQuestion, recommended option first, each option's preview showing the steps it adds in the file's style.
 
@@ -230,13 +248,13 @@ Always ask before changing anything: one AskUserQuestion, recommended option fir
   - Names a workflow or job → read it and treat it as a found production deploy (Apply).
   - Describes the flow → pick the closest setup, explain it in one or two sentences, and confirm with AskUserQuestion before applying.
   - Fits no setup → suggest **Manually** and explain why.
-- Going live is simply merging, without waiting → suggest keeping dates when writing (setup 1), and go to the entry check.
+- Going live is simply merging, without waiting → suggest keeping dates when writing (setup 1), and go to the next part.
 
-### Apply
+### Release: apply
 
 - Put the release step in the part that runs in the CI runner, never in the server's post-deploy commands (an SSH block, a Forge/Ploi deploy script): the server can't commit, so every deploy would date the entries again.
 - Use the PHP binary of where the step runs: `php` in the runner (set up by setup-php), even when the server part calls `php8.5`.
-- **Workflow that deploys from the runner** (setup 4): the release step right after `composer install` and before the asset build, the push step last. Add `contents: write` to `permissions`, merged into an existing block.
+- **Workflow that deploys from the runner** (setup 4): the release step right after `composer install` and before the asset build, pushing in that same step so a failed push stops the deploy. Push without pulling first: a pull would deploy commits nobody tested. Add `contents: write` to `permissions`, merged into an existing block.
 - **Workflow that deploys on the server**: a `changelog` job that sets up PHP, runs `composer install`, releases and pushes, with `needs: changelog` on the deploy job. The deploy must then take the branch head, not `${{ github.sha }}`. Check that, and say so when it pins the SHA.
 - **Separate workflow** (setups 5 and 6): `.github/workflows/changelog-release.yml`. Copy the PHP version and Composer auth (secret names) from the project's other workflows.
 - **GitLab** (setup 7): the lines go in the deploy job's `script`. The user creates the `CHANGELOG_PUSH_TOKEN` project access token.
@@ -246,18 +264,7 @@ Always ask before changing anything: one AskUserQuestion, recommended option fir
 - Check: the workflow YAML parses (`yq`, or `symfony/yaml` from `vendor/`) and `php artisan changelog:release --dry-run` runs.
 - Never commit, and never change repository settings, secrets or tokens.
 
-### Entry check
-
-GitHub repos without one only. After the release part, ask separately with AskUserQuestion: "Also add a changelog entry check on pull requests? It fails or warns when a pull request changes what users see without adding an entry." Options: **Yes, block the pull request** / **Yes, only warn** / **No**. Preview: the workflow with this project's paths.
-
-Yes → write `.github/workflows/changelog-entry-check.yml` from the doc:
-- `USER_FACING`: only the paths that exist in this project, plus project-specific ones users notice.
-- `BLOCK`: `true` to block, `false` to warn.
-- Entries dated on release (this setup or step 1) → add the "Entries dated on release" extra.
-- Same style rules as Apply: step names, pinned action SHAs.
-- Tell the user to create the `no-changelog` label (`gh label create no-changelog --description "No changelog entry needed"`) and, to block merging, to make **Changelog entry** a required check. Don't do either yourself.
-
-### Record
+### Release: record
 
 Write the flow down, so new entries get `date: unreleased` (step 1, Release flow):
 
@@ -271,10 +278,34 @@ Changelog entries are dated on release: write new entries as `resources/changelo
 
 Boost project → `.ai/guidelines/changelog-release.md`, then rebuild with the project's documented command (default `php artisan boost:install --guidelines`). No Boost → append to `CLAUDE.md`, or `AGENTS.md` when that's the project's file.
 
+### Entry check
+
+GitHub repos only. Already there → say where and skip, unless the user wants to change it. Otherwise ask with AskUserQuestion: "Should the changelog entry check block pull requests without an entry, or only warn?" Options: **Block the pull request** / **Only warn**. Preview: the workflow with this project's paths.
+
+Then write `.github/workflows/changelog-entry-check.yml` from the doc:
+- `USER_FACING`: only the paths that exist in this project, plus project-specific ones users notice.
+- `BLOCK`: `true` to block, `false` to warn.
+- Entries dated on release (this setup or step 1) → add the "Entries dated on release" extra.
+- Same style rules as Release: apply: step names, pinned action SHAs.
+- Tell the user to create the `no-changelog` label (`gh label create no-changelog --description "No changelog entry needed"`) and, to block merging, to make **Changelog entry** a required check. Don't do either yourself.
+
+### Widget
+
+- No panel registers the plugin → say so (README, Usage) and skip this part. Already there → say where and skip, unless the user wants to change it.
+- Several panels with the plugin → first ask which ones (multiSelect).
+- Ask with AskUserQuestion: "Where on the dashboard should the latest changes widget go?" Options: **After the other widgets, half width (Recommended)** / **First, full width** / **Last, full width**. Say the user can type their own answer under **Other**, e.g. another number of entries. Preview: the code it adds.
+- Apply:
+  - Recommended spot on Filament's dashboard → add `->dashboardWidget()` to the plugin call.
+  - Custom dashboard that overrides `getWidgets()` → add the widget class to that list instead.
+  - Other position, width or number → `app/Filament/Widgets/LatestChanges.php` extending `LatestChangesWidget`, with `$sort` (first: lower than the lowest sort on the dashboard; last: higher than the highest), `$columnSpan` and `$limit`. The panel's `discoverWidgets()` picks it up when it covers that folder; otherwise register it in `->widgets([...])` or the custom dashboard. Another panel discovering the same folder shows it too: say so.
+  - Never `->dashboardWidget()` together with a registered widget class: the widget would show twice.
+- Check: `php -l` on changed files and `php artisan about` runs.
+
 ### Report
 
-- files changed, and where the steps run
-- entry check: added (blocks or warns) or skipped, plus the label and required check still to do
+- the parts set up, the files changed, and where the steps run
+- entry check: blocks or warns, plus the label and required check still to do
+- widget: the panel(s), where it shows and how it was added
 - what the user still has to do: update the package (when the command was missing), a bypass for a protected branch, the GitLab push token, merging `main` back into `develop`
 - the first production deploy is the real test: check the bot's commit and the dates on the live site
 - manual: the exact commands to run before going live

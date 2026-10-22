@@ -60,7 +60,7 @@ Users who never opened the page see the entries of the last `initial_days` days 
 
 ## Dashboard widget
 
-`->dashboardWidget()` adds a widget with the five newest entries and a link to the page. To place it yourself, register `VanOns\FilamentChangelog\Widgets\LatestChangesWidget` on your dashboard instead.
+`->dashboardWidget()` adds a widget with the five newest entries and a link to the page. See [Dashboard widget](dashboard-widget.md) to place it yourself, or to change its position, width and number of entries.
 
 ## Authorization
 

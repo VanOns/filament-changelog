@@ -4,6 +4,8 @@ A GitHub Actions check on pull requests: when a pull request changes something u
 
 Whether a change is noticeable is decided by file path: by default changes in Filament, Livewire, mail, notifications, views, front-end assets and language files. Tests, refactors elsewhere, CI and dependency updates pass without an entry.
 
+With the package's Boost skill installed, `/changelog setup entry-check` in Claude Code adds this workflow with your project's paths.
+
 ## Workflow
 
 Save as `.github/workflows/changelog-entry-check.yml`:
