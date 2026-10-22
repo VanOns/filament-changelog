@@ -1,7 +1,7 @@
 ---
 name: changelog
-description: "Write and maintain a client-facing changelog for a Laravel/Filament app: short, plain-language entries for the client's CMS users (not developers), one Markdown file per entry in resources/changelog/, later listed on a Filament page by a package. Detects user-visible changes (Filament resources, pages, fields, actions, labels, front-end, emails) in the current work, branch, commits, merged PRs/MRs and releases, drafts each entry in the language, formality and style of the existing entries, and asks per change whether to add it. `init` builds the first changelog from git history, PRs and releases and installs a guideline so Claude offers an entry after every user-visible change. Uses only existing commands (git, gh, glab, MCP). Use when the user invokes /changelog, asks to add something to the changelog, wants release notes or a 'what's new' for the client, or wants a changelog set up. Not for a package's developer CHANGELOG.md or release-drafter notes."
-argument-hint: "[init | add <description> | since <date|ref>]"
+description: "Write and maintain a client-facing changelog for a Laravel/Filament app: short, plain-language entries for the client's CMS users (not developers), one Markdown file per entry in resources/changelog/, later listed on a Filament page by a package. Detects user-visible changes (Filament resources, pages, fields, actions, labels, front-end, emails) in the current work, branch, commits, merged PRs/MRs and releases, drafts each entry in the language, formality and style of the existing entries, and asks per change whether to add it. `init` builds the first changelog from git history, PRs and releases and installs a guideline so Claude offers an entry after every user-visible change. `setup` sets up `php artisan changelog:release` in the project's production deploy (or a manual release routine), so entries get their date when they go live. Uses only existing commands (git, gh, glab, MCP). Use when the user invokes /changelog, asks to add something to the changelog, wants release notes or a 'what's new' for the client, wants a changelog set up, or wants changelog entries dated on release or the release command added to a deploy workflow. Not for a package's developer CHANGELOG.md or release-drafter notes."
+argument-hint: "[init | add <description> | since <date|ref> | setup]"
 ---
 
 # /changelog
@@ -16,6 +16,7 @@ Modes:
 | `since <date\|ref>` | Same, from a given date, tag or commit |
 | `add <description>` | Detect → Draft one entry → **ask** → Write → Report. Without a description: the work just done in this conversation (the guideline flow) |
 | `init` | Detect → Language + range → History → Cluster → Proposal → **pick** → 3 samples → **OK** → Write → Guideline → Report |
+| `setup` | Detect go-live flow → **ask where** → Apply → Record → Report (step 10). Sets up dating entries on release; changes no entries |
 
 Skill files (resolve against the skill's base directory). Read `format.md` and `style.md` before drafting anything:
 - `references/format.md`: the entry file contract, also the contract for the future package.
@@ -27,6 +28,7 @@ Skill files (resolve against the skill's base directory). Read `format.md` and `
 - **Project rules win**: `CLAUDE.md` / `AGENTS.md` / `.ai/guidelines/*`, including an installed changelog guideline and its language/formality line.
 - **Package repo** (`composer.json` `type` is `library`, or `src/` without `app/`) → stop. Its `CHANGELOG.md` is developer-facing. Never write to `CHANGELOG.md`.
 - **Changelog package**: when `van-ons/filament-changelog` is in `composer.json`, the entries folder is its `path` config (default `resources/changelog/`), entries are checked with `php artisan changelog:validate`, and the guideline ships with the package. Below, `resources/changelog/` means that folder.
+- **Release flow**: the project dates entries on release when `changelog:release` appears in `.github/workflows/*`, `.gitlab-ci.yml`, deploy scripts or the project rules, or an entry has `date: unreleased`. Not clear → ask once with AskUserQuestion: **Date on release** (entries get `date: unreleased`) / **Date when writing**. Never write `unreleased` in a project without a release step: production hides those entries.
 - **Entries**: list `resources/changelog/*.md`. Read the 5–8 newest by `date` as style samples. Collect refs: `grep -h '^refs:' resources/changelog/*.md`.
 - **Repo**: `git remote get-url origin` (GitHub, GitLab or other), current branch, version tags (`git tag --sort=-v:refname --format='%(refname:short) %(creatordate:short)' | head`), commit style and ticket keys (`git log --oneline -30`).
 - **UI labels**: the panel's lang files (e.g. `lang/<locale>/panel/*.php`), resource labels and navigation, so entries name things exactly as users see them.
@@ -59,7 +61,7 @@ Never mix languages in one changelog.
 ## 3. Catch-up (no arg, `since`)
 
 1. No entries yet → suggest `/changelog init` and stop.
-2. Range: the `since` arg, else the newest entry's `date` minus 7 days. The overlap catches PRs merged while that entry was in review. Add the current branch and uncommitted work (`git status --short`, `git diff`).
+2. Range: the `since` arg, else the newest dated entry's `date` minus 7 days. The overlap catches PRs merged while that entry was in review. Add the current branch and uncommitted work (`git status --short`, `git diff`).
 3. Collect groups with the History recipe (step 6). Drop groups whose refs are already in an entry. Also compare against the newest entries for the same feature under other wording.
 4. Keep the user-visible ones (`style.md`). Merge parts of one feature (a PR plus follow-up fixes, several PRs on one ticket) into one candidate.
 5. Draft each entry (step 7), then ask:
@@ -170,7 +172,7 @@ Group and filter:
 ## 7. Write
 
 Per `format.md` and `style.md`:
-1. File: `resources/changelog/<YYYY-MM-DD>-<slug>.md`. Create the folder on the first write. Date and time: the merge time for history, now for current work.
+1. File: `resources/changelog/<YYYY-MM-DD>-<slug>.md`. Create the folder on the first write. Date and time: the merge time for history that's live, now for current work. Release flow (step 1): current work and changes not live yet get `date: unreleased` and `<slug>.md`; the release adds the date.
 2. Check the draft against the newest entries (style.md, Consistency) and the UI labels against the lang files.
 3. Fields:
    - `refs`: always, when known.
@@ -182,7 +184,7 @@ Per `format.md` and `style.md`:
 
 ## 8. Versions (projects that tag releases)
 
-For entries without `version`:
+For dated entries without `version` (unreleased entries get it from `changelog:release --tag=<tag>`):
 1. Find the commit that added the file: `git log --diff-filter=A --format=%h -1 -- <file>`.
 2. Find the first release containing it: `git tag --contains <sha> --sort=v:refname | head -1`.
 3. Found → add `version:` to the frontmatter. Not committed yet, or no tag yet → leave it.
@@ -195,3 +197,64 @@ Keep it short:
 - tools missing this run and what that left out
 - guideline installed and rebuilt (init)
 - next steps: commit the entries with the feature PR, and run `/changelog` before each release to catch work done without Claude
+
+## 10. Setup
+
+Sets up `php artisan changelog:release`, so entries written as `date: unreleased` get their date when they go live. The setups and snippets are in the package's `docs/releasing.md` (`vendor/van-ons/filament-changelog/docs/releasing.md`, else https://github.com/VanOns/filament-changelog/blob/main/docs/releasing.md). Read it first; setup numbers below refer to it.
+
+### Detect
+
+- **Package**: `van-ons/filament-changelog` in `composer.json`, else stop and suggest installing it. `php artisan changelog:release --dry-run` fails with "not defined" → the installed version is too old. Tell the user to update the package before the next deploy; the deploy step fails without it.
+- **Already set up**: `grep -rn "changelog:release" .github/workflows .gitlab-ci.yml deploy.php Envoy.blade.php .ai/guidelines CLAUDE.md AGENTS.md`. Found → say where and stop, unless the user wants to change it.
+- **Deploy workflows**:
+  - GitHub Actions, per file in `.github/workflows/`: `name`, trigger (`on:`), target (production, staging or development, from the name, `environment:` or branch), and how it deploys: **in the runner** (`composer install`, then rsync, scp or an artifact) or **on the server** (SSH with `git pull`, a Forge/Ploi/Envoyer webhook, Deployer).
+  - GitLab CI: `.gitlab-ci.yml` jobs in a deploy stage or with an `environment:`.
+  - Outside CI: `deploy.php` (Deployer), `Envoy.blade.php`.
+- **Branches**: default branch, `develop`, version tags, GitHub releases (`gh release list --limit 5`).
+- **Timezone**: `timezone` in `config/app.php`. Read from the `.env` → the CI step needs `APP_TIMEZONE`.
+- **Branch protection** (GitHub, `gh` available): `gh api repos/{owner}/{repo}/rules/branches/<branch>` and `gh api repos/{owner}/{repo}/branches/<branch>/protection` (404 = not protected). Without `gh`, mention it as something to check.
+
+### Ask
+
+Always ask before changing anything: one AskUserQuestion, recommended option first, each option's preview showing the steps it adds in the file's style.
+
+- **Deploy workflows found**: "Where should changelog entries get their date?" One option per production deploy (max 3), e.g. `production-deploy.yml · manual dispatch · builds in the runner`, plus **Manually**. Recommend the production workflow that builds in the runner. Leave out staging and development deploys: they'd date entries before they're live.
+- **None found**: "How does this project go live?"
+  - **Manually (Recommended)**: the easiest. Run the command right before going live, no CI changes (setup 2, or 3 with a release branch).
+  - **Host deploys on push**: Forge, Ploi, Envoyer. A separate workflow on the production branch (setup 5).
+  - **Publishing a GitHub release**: only when the repo has releases (setup 6).
+  - GitLab project → **GitLab CI deploy job** (setup 7) instead of the GitHub options.
+- Going live is simply merging, without waiting → suggest keeping dates when writing (setup 1) and stop.
+
+### Apply
+
+- **Workflow that deploys from the runner** (setup 4): the release step right after `composer install` and before the asset build, the push step last. Add `contents: write` to `permissions`, merged into an existing block.
+- **Workflow that deploys on the server**: a `changelog` job that sets up PHP, runs `composer install`, releases and pushes, with `needs: changelog` on the deploy job. The deploy must then take the branch head, not `${{ github.sha }}`. Check that, and say so when it pins the SHA.
+- **Separate workflow** (setups 5 and 6): `.github/workflows/changelog-release.yml`. Copy the PHP version and Composer auth (secret names) from the project's other workflows.
+- **GitLab** (setup 7): the lines go in the deploy job's `script`. The user creates the `CHANGELOG_PUSH_TOKEN` project access token.
+- **Manually**: no CI changes.
+- Match the file: step names (emoji included), pinned action SHAs, env vars like `PHP_VERSION`. The bot's commit message follows the repo's style (`git log --oneline -15`).
+- Timezone from the `.env` → add `APP_TIMEZONE` to the release step's `env`.
+- Check: the workflow YAML parses (`yq`, or `symfony/yaml` from `vendor/`) and `php artisan changelog:release --dry-run` runs.
+- Never commit, and never change repository settings, secrets or tokens.
+
+### Record
+
+Write the flow down, so new entries get `date: unreleased` (step 1, Release flow):
+
+```markdown
+## Changelog release
+
+Changelog entries are dated on release: write new entries as `resources/changelog/<slug>.md` with `date: unreleased`. <WHEN>
+```
+
+`<WHEN>`: for a workflow, "`php artisan changelog:release` runs in `<file>` when deploying to production." For manual, "Before going live, run `php artisan changelog:release` and commit the result."
+
+Boost project → `.ai/guidelines/changelog-release.md`, then rebuild with the project's documented command (default `php artisan boost:install --guidelines`). No Boost → append to `CLAUDE.md`, or `AGENTS.md` when that's the project's file.
+
+### Report
+
+- files changed, and where the steps run
+- what the user still has to do: update the package (when the command was missing), a bypass for a protected branch, the GitLab push token, merging `main` back into `develop`
+- the first production deploy is the real test: check the bot's commit and the dates on the live site
+- manual: the exact commands to run before going live
