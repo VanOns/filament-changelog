@@ -219,16 +219,23 @@ Sets up `php artisan changelog:release`, so entries written as `date: unreleased
 
 Always ask before changing anything: one AskUserQuestion, recommended option first, each option's preview showing the steps it adds in the file's style.
 
-- **Deploy workflows found**: "Where should changelog entries get their date?" One option per production deploy (max 3), e.g. `production-deploy.yml · manual dispatch · builds in the runner`, plus **Manually**. Recommend the production workflow that builds in the runner. Leave out staging and development deploys: they'd date entries before they're live.
-- **None found**: "How does this project go live?"
+- **Production deploy found**: "Where should changelog entries get their date?" One option per production deploy (max 3), e.g. `production-deploy.yml · manual dispatch · builds in the runner`, plus **Manually**. Recommend the production workflow that builds in the runner. Leave out staging and development deploys: they'd date entries before they're live.
+- **No production deploy found** (no deploy workflows, or only staging and development): "No production deploy found. How does this project go live?"
   - **Manually (Recommended)**: the easiest. Run the command right before going live, no CI changes (setup 2, or 3 with a release branch).
   - **Host deploys on push**: Forge, Ploi, Envoyer. A separate workflow on the production branch (setup 5).
   - **Publishing a GitHub release**: only when the repo has releases (setup 6).
   - GitLab project → **GitLab CI deploy job** (setup 7) instead of the GitHub options.
+- Both questions: say in the question that the user can type their own answer under **Other**, e.g. the workflow file that deploys to production or how they go live.
+- **Own answer**:
+  - Names a workflow or job → read it and treat it as a found production deploy (Apply).
+  - Describes the flow → pick the closest setup, explain it in one or two sentences, and confirm with AskUserQuestion before applying.
+  - Fits no setup → suggest **Manually** and explain why.
 - Going live is simply merging, without waiting → suggest keeping dates when writing (setup 1), and go to the entry check.
 
 ### Apply
 
+- Put the release step in the part that runs in the CI runner, never in the server's post-deploy commands (an SSH block, a Forge/Ploi deploy script): the server can't commit, so every deploy would date the entries again.
+- Use the PHP binary of where the step runs: `php` in the runner (set up by setup-php), even when the server part calls `php8.5`.
 - **Workflow that deploys from the runner** (setup 4): the release step right after `composer install` and before the asset build, the push step last. Add `contents: write` to `permissions`, merged into an existing block.
 - **Workflow that deploys on the server**: a `changelog` job that sets up PHP, runs `composer install`, releases and pushes, with `needs: changelog` on the deploy job. The deploy must then take the branch head, not `${{ github.sha }}`. Check that, and say so when it pins the SHA.
 - **Separate workflow** (setups 5 and 6): `.github/workflows/changelog-release.yml`. Copy the PHP version and Composer auth (secret names) from the project's other workflows.
