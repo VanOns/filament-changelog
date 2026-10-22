@@ -1,0 +1,44 @@
+<?php
+
+use Illuminate\Support\Facades\File;
+use VanOns\FilamentChangelog\Changelog;
+use VanOns\FilamentChangelog\Entry;
+
+beforeEach(function () {
+    $this->directory = changelogDirectory();
+
+    writeEntry($this->directory, '2026-09-01-old.md', "title: \"Old\"\ndate: 2026-09-01 10:00\ntype: fixed");
+    writeEntry($this->directory, '2026-10-01-new.md', "title: \"New\"\ndate: 2026-10-01 10:00\ntype: new\nversion: v2.0.0");
+    writeEntry($this->directory, 'soon.md', "title: \"Soon\"\ndate: unreleased\ntype: new");
+    writeEntry($this->directory, '2026-10-02-broken.md', "date: 2026-10-02 10:00\ntype: new");
+});
+
+afterEach(function () {
+    File::deleteDirectory($this->directory);
+});
+
+function entryFiles(): array
+{
+    return array_map(fn (Entry $entry): string => $entry->file, app(Changelog::class)->entries());
+}
+
+it('lists unreleased entries first, then the newest, without invalid entries', function () {
+    config(['filament-changelog.show_unreleased' => true]);
+
+    expect(entryFiles())->toBe(['soon.md', '2026-10-01-new.md', '2026-09-01-old.md']);
+});
+
+it('hides unreleased entries when show_unreleased is off', function () {
+    config(['filament-changelog.show_unreleased' => false]);
+
+    expect(entryFiles())->toBe(['2026-10-01-new.md', '2026-09-01-old.md']);
+});
+
+it('groups unreleased entries, versions and months', function () {
+    config(['filament-changelog.show_unreleased' => true]);
+
+    $groups = app(Changelog::class)->groups();
+
+    expect(array_column($groups, 'label'))->toBe(['Not live yet', 'v2.0.0', 'September 2026'])
+        ->and(array_column($groups, 'description'))->toBe([null, 'Released on 1 October 2026', null]);
+});
