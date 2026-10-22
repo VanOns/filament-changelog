@@ -1,5 +1,8 @@
 # Filament Changelog
 
+> [!WARNING]
+> This package is still in development. Please do not use.
+
 [![Latest version on GitHub](https://img.shields.io/github/release/VanOns/filament-changelog.svg?style=flat-square)](https://github.com/VanOns/filament-changelog/releases)
 [![Total downloads](https://img.shields.io/packagist/dt/van-ons/filament-changelog.svg?style=flat-square)](https://packagist.org/packages/van-ons/filament-changelog)
 [![GitHub issues](https://img.shields.io/github/issues/VanOns/filament-changelog?style=flat-square)](https://github.com/VanOns/filament-changelog/issues)
