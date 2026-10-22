@@ -9,7 +9,7 @@
 - Frontmatter: `title` (double-quoted, sentence case, ≤ ~6 words, no period), `date`, `type` (`new`, `improved` or `fixed`), optional `highlight: true`, `image` (`images/name.webp`), `version`, `refs` (ticket key, `"#pr"` or branch; internal, never shown).
 - Body: 1–3 short sentences, present tense. What users can now do or see and where; UI labels in **bold** exactly as the panel shows them. No ticket keys, names, file/class names or jargon; technical detail only as an action users must take.
 - Language and formality: match the existing entries. When there are none, ask the user.
-- The entry goes into the same PR as the feature. With the `changelog` skill available, use it: it has the full format, style rules, the `init` and catch-up flows, and `setup` to date entries on release.
+- The entry goes into the same PR as the feature. With the `changelog` skill available, use it: it has the full format, style rules, the `init` and catch-up flows, and `setup` to date entries on release and check pull requests for an entry.
 
 ## Panel setup
 

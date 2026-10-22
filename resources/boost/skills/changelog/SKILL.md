@@ -1,6 +1,6 @@
 ---
 name: changelog
-description: "Write and maintain a client-facing changelog for a Laravel/Filament app: short, plain-language entries for the client's CMS users (not developers), one Markdown file per entry in resources/changelog/, later listed on a Filament page by a package. Detects user-visible changes (Filament resources, pages, fields, actions, labels, front-end, emails) in the current work, branch, commits, merged PRs/MRs and releases, drafts each entry in the language, formality and style of the existing entries, and asks per change whether to add it. `init` builds the first changelog from git history, PRs and releases and installs a guideline so Claude offers an entry after every user-visible change. `setup` sets up `php artisan changelog:release` in the project's production deploy (or a manual release routine), so entries get their date when they go live. Uses only existing commands (git, gh, glab, MCP). Use when the user invokes /changelog, asks to add something to the changelog, wants release notes or a 'what's new' for the client, wants a changelog set up, or wants changelog entries dated on release or the release command added to a deploy workflow. Not for a package's developer CHANGELOG.md or release-drafter notes."
+description: "Write and maintain a client-facing changelog for a Laravel/Filament app: short, plain-language entries for the client's CMS users (not developers), one Markdown file per entry in resources/changelog/, later listed on a Filament page by a package. Detects user-visible changes (Filament resources, pages, fields, actions, labels, front-end, emails) in the current work, branch, commits, merged PRs/MRs and releases, drafts each entry in the language, formality and style of the existing entries, and asks per change whether to add it. `init` builds the first changelog from git history, PRs and releases and installs a guideline so Claude offers an entry after every user-visible change. `setup` sets up `php artisan changelog:release` in the project's production deploy (or a manual release routine), so entries get their date when they go live, and offers a GitHub Actions check that pull requests changing what users see come with an entry. Uses only existing commands (git, gh, glab, MCP). Use when the user invokes /changelog, asks to add something to the changelog, wants release notes or a 'what's new' for the client, wants a changelog set up, wants changelog entries dated on release or the release command added to a deploy workflow, or wants pull requests checked for a changelog entry. Not for a package's developer CHANGELOG.md or release-drafter notes."
 argument-hint: "[init | add <description> | since <date|ref> | setup]"
 ---
 
@@ -16,7 +16,7 @@ Modes:
 | `since <date\|ref>` | Same, from a given date, tag or commit |
 | `add <description>` | Detect → Draft one entry → **ask** → Write → Report. Without a description: the work just done in this conversation (the guideline flow) |
 | `init` | Detect → Language + range → History → Cluster → Proposal → **pick** → 3 samples → **OK** → Write → Guideline → Report |
-| `setup` | Detect go-live flow → **ask where** → Apply → Record → Report (step 10). Sets up dating entries on release; changes no entries |
+| `setup` | Detect go-live flow → **ask where** → Apply → **entry check?** → Record → Report (step 10). Sets up dating entries on release and, if wanted, the pull request entry check; changes no entries |
 
 Skill files (resolve against the skill's base directory). Read `format.md` and `style.md` before drafting anything:
 - `references/format.md`: the entry file contract, also the contract for the future package.
@@ -200,18 +200,19 @@ Keep it short:
 
 ## 10. Setup
 
-Sets up `php artisan changelog:release`, so entries written as `date: unreleased` get their date when they go live. The setups and snippets are in the package's `docs/releasing.md` (`vendor/van-ons/filament-changelog/docs/releasing.md`, else https://github.com/VanOns/filament-changelog/blob/main/docs/releasing.md). Read it first; setup numbers below refer to it.
+Sets up `php artisan changelog:release`, so entries written as `date: unreleased` get their date when they go live. The setups and snippets are in the package's `docs/releasing.md` (`vendor/van-ons/filament-changelog/docs/releasing.md`, else https://github.com/VanOns/filament-changelog/blob/main/docs/releasing.md). Read it first; setup numbers below refer to it. Then it offers the changelog entry check on pull requests, from `docs/changelog-entry-check.md` in the same place.
 
 ### Detect
 
 - **Package**: `van-ons/filament-changelog` in `composer.json`, else stop and suggest installing it. `php artisan changelog:release --dry-run` fails with "not defined" → the installed version is too old. Tell the user to update the package before the next deploy; the deploy step fails without it.
-- **Already set up**: `grep -rn "changelog:release" .github/workflows .gitlab-ci.yml deploy.php Envoy.blade.php .ai/guidelines CLAUDE.md AGENTS.md`. Found → say where and stop, unless the user wants to change it.
+- **Already set up**: `grep -rn "changelog:release" .github/workflows .gitlab-ci.yml deploy.php Envoy.blade.php .ai/guidelines CLAUDE.md AGENTS.md`. Found → say where and go to the entry check, unless the user wants to change it.
 - **Deploy workflows**:
   - GitHub Actions, per file in `.github/workflows/`: `name`, trigger (`on:`), target (production, staging or development, from the name, `environment:` or branch), and how it deploys: **in the runner** (`composer install`, then rsync, scp or an artifact) or **on the server** (SSH with `git pull`, a Forge/Ploi/Envoyer webhook, Deployer).
   - GitLab CI: `.gitlab-ci.yml` jobs in a deploy stage or with an `environment:`.
   - Outside CI: `deploy.php` (Deployer), `Envoy.blade.php`.
 - **Branches**: default branch, `develop`, version tags, GitHub releases (`gh release list --limit 5`).
 - **Timezone**: `timezone` in `config/app.php`. Read from the `.env` → the CI step needs `APP_TIMEZONE`.
+- **Entry check**: only for GitHub repos (origin on github.com). Already there when `grep -rlE "changelog-entry-check|resources/changelog" .github/workflows` finds a pull request workflow. Note which user-facing paths exist: `app/Filament`, `app/Livewire`, `app/Mail`, `app/Notifications`, `resources/views`, `resources/js`, `resources/css`, `lang`.
 - **Branch protection** (GitHub, `gh` available): `gh api repos/{owner}/{repo}/rules/branches/<branch>` and `gh api repos/{owner}/{repo}/branches/<branch>/protection` (404 = not protected). Without `gh`, mention it as something to check.
 
 ### Ask
@@ -224,7 +225,7 @@ Always ask before changing anything: one AskUserQuestion, recommended option fir
   - **Host deploys on push**: Forge, Ploi, Envoyer. A separate workflow on the production branch (setup 5).
   - **Publishing a GitHub release**: only when the repo has releases (setup 6).
   - GitLab project → **GitLab CI deploy job** (setup 7) instead of the GitHub options.
-- Going live is simply merging, without waiting → suggest keeping dates when writing (setup 1) and stop.
+- Going live is simply merging, without waiting → suggest keeping dates when writing (setup 1), and go to the entry check.
 
 ### Apply
 
@@ -237,6 +238,17 @@ Always ask before changing anything: one AskUserQuestion, recommended option fir
 - Timezone from the `.env` → add `APP_TIMEZONE` to the release step's `env`.
 - Check: the workflow YAML parses (`yq`, or `symfony/yaml` from `vendor/`) and `php artisan changelog:release --dry-run` runs.
 - Never commit, and never change repository settings, secrets or tokens.
+
+### Entry check
+
+GitHub repos without one only. After the release part, ask separately with AskUserQuestion: "Also add a changelog entry check on pull requests? It fails or warns when a pull request changes what users see without adding an entry." Options: **Yes, block the pull request** / **Yes, only warn** / **No**. Preview: the workflow with this project's paths.
+
+Yes → write `.github/workflows/changelog-entry-check.yml` from the doc:
+- `USER_FACING`: only the paths that exist in this project, plus project-specific ones users notice.
+- `BLOCK`: `true` to block, `false` to warn.
+- Entries dated on release (this setup or step 1) → add the "Entries dated on release" extra.
+- Same style rules as Apply: step names, pinned action SHAs.
+- Tell the user to create the `no-changelog` label (`gh label create no-changelog --description "No changelog entry needed"`) and, to block merging, to make **Changelog entry** a required check. Don't do either yourself.
 
 ### Record
 
@@ -255,6 +267,7 @@ Boost project → `.ai/guidelines/changelog-release.md`, then rebuild with the p
 ### Report
 
 - files changed, and where the steps run
+- entry check: added (blocks or warns) or skipped, plus the label and required check still to do
 - what the user still has to do: update the package (when the command was missing), a bypass for a protected branch, the GitLab push token, merging `main` back into `develop`
 - the first production deploy is the real test: check the bot's commit and the dates on the live site
 - manual: the exact commands to run before going live

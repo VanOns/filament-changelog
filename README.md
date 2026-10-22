@@ -47,6 +47,8 @@ You can now publish a page automatically at a later moment. Pick a date and time
 
 Check the entries with `php artisan changelog:validate`. See [Entries](https://github.com/VanOns/filament-changelog/blob/main/docs/entries.md) for all keys.
 
+To make sure pull requests that change what users see come with an entry, add the [changelog entry check](https://github.com/VanOns/filament-changelog/blob/main/docs/changelog-entry-check.md) GitHub Action.
+
 ### Releasing
 
 When changes go live some time after they're written, a date set while writing is wrong by then. Write those entries as `<slug>.md` with `date: unreleased`, and date them when going live:
@@ -63,7 +65,7 @@ The package ships a Boost guideline and a `changelog` skill for AI agents. Insta
 
 - `/changelog` drafts entries for changes since the last entry
 - `/changelog init` builds a first changelog from git history
-- `/changelog setup` adds the release command to your deploy, or sets up a manual release routine
+- `/changelog setup` adds the release command to your deploy, or sets up a manual release routine, and offers the changelog entry check
 
 ## Documentation
 

@@ -39,7 +39,7 @@ Outside production, unreleased entries are shown at the top of the page, under *
 
 The rule for every setup: **run the command once per release, and commit the result.** Pick the one that fits how your project goes live.
 
-With the package's Boost skill installed, `/changelog setup` in Claude Code detects how the project goes live, asks which setup to use and adds it.
+With the package's Boost skill installed, `/changelog setup` in Claude Code detects how the project goes live, asks which setup to use and adds it. It also offers the [changelog entry check](changelog-entry-check.md), which makes sure pull requests come with an entry.
 
 ### 1. Date when writing
 
