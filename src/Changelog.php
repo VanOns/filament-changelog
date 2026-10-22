@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class Changelog
 {
-    protected const CACHE_KEY = 'filament-changelog.entries.v3';
+    protected const CACHE_KEY = 'filament-changelog.entries.v4';
 
     /**
      * @var list<Entry>|null
@@ -214,14 +214,14 @@ class Changelog
             return array_map(Entry::fromArray(...), $cached['entries']);
         }
 
-        $entries = $this->parseEntries(log: true);
+        $entries = array_map(fn (Entry $entry): array => $entry->toArray(), $this->parseEntries(log: true));
 
         Cache::forever(static::CACHE_KEY, [
             'fingerprint' => $fingerprint,
-            'entries' => array_map(fn (Entry $entry): array => $entry->toArray(), $entries),
+            'entries' => $entries,
         ]);
 
-        return $entries;
+        return array_map(Entry::fromArray(...), $entries);
     }
 
     /**

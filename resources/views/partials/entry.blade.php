@@ -168,6 +168,7 @@
                                     class="fcl-lightbox-image"
                                     src="{{ $imageUrl }}"
                                     alt="{{ $alts[$loop->index] }}"
+                                    loading="lazy"
                                     x-show="current === {{ $loop->index }}"
                                     x-transition.opacity.duration.200ms
                                 >

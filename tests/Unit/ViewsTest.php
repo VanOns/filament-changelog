@@ -63,5 +63,6 @@ it('shows one image full width, more in a strip with arrows and dots, all with a
         ->toContain('fcl-entry-gallery', 'href="/changelog/images/edit.webp" target="_blank"', 'alt="Schedule pages (1 of 2)"', 'alt="Schedule pages (2 of 2)"')
         ->toContain('fcl-strip-arrow-prev', 'fcl-strip-arrow-next', 'fcl-lightbox-prev', 'fcl-lightbox-next', 'fcl-lightbox-counter', 'aria-label="Next image"', 'aria-label="Close"')
         ->and(substr_count($html, 'class="fcl-gallery-dot"'))->toBe(2)
-        ->and(substr_count($html, 'class="fcl-lightbox-image"'))->toBe(2);
+        ->and(substr_count($html, 'class="fcl-lightbox-image"'))->toBe(2)
+        ->and(Str::of($html)->after('class="fcl-lightbox-image"')->before('>')->toString())->toContain('loading="lazy"');
 });

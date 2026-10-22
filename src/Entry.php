@@ -24,6 +24,7 @@ final readonly class Entry
         public array $images = [],
         public array $refs = [],
         public array $categories = [],
+        protected ?string $renderedHtml = null,
     ) {
     }
 
@@ -56,9 +57,12 @@ final readonly class Entry
         return Str::beforeLast($this->file, '.md');
     }
 
+    /**
+     * The body as HTML. Cached entries carry it already, so it's only rendered when a file changes.
+     */
     public function html(): HtmlString
     {
-        return new HtmlString(Str::markdown($this->body, [
+        return new HtmlString($this->renderedHtml ?? Str::markdown($this->body, [
             'html_input' => 'strip',
             'allow_unsafe_links' => false,
         ]));
@@ -83,6 +87,7 @@ final readonly class Entry
             'images' => $this->images,
             'refs' => $this->refs,
             'categories' => $this->categories,
+            'html' => $this->html()->toHtml(),
         ];
     }
 
@@ -102,6 +107,7 @@ final readonly class Entry
             images: $data['images'],
             refs: $data['refs'],
             categories: $data['categories'] ?? [],
+            renderedHtml: $data['html'] ?? null,
         );
     }
 }

@@ -110,6 +110,21 @@ it('offers only the types and categories the entries use', function () {
     ]);
 });
 
+it('caches the rendered HTML with the entries', function () {
+    config(['filament-changelog.cache' => true, 'cache.default' => 'array', 'filament-changelog.show_unreleased' => true]);
+
+    app(Changelog::class)->entries();
+
+    $cached = Illuminate\Support\Facades\Cache::get('filament-changelog.entries.v4')['entries'];
+    $soon = collect($cached)->firstWhere('file', 'soon.md');
+
+    expect($soon['html'])->toBe("<p>You can now search the website.</p>\n");
+
+    app()->forgetScopedInstances();
+
+    expect((string) collect(app(Changelog::class)->entries())->firstWhere('file', 'soon.md')->html())->toBe($soon['html']);
+});
+
 it('lists the types and categories in php artisan about', function () {
     config(['filament-changelog.categories' => ['cms' => [], 'emails' => ['label' => 'E-mails']]]);
 
