@@ -55,7 +55,8 @@ Unreleased entries first, then newest `date` first. Same date and time: `highlig
 
 - Markdown subset: paragraphs, **bold**, bullet lists, links. No headings, HTML, tables, code or inline images (use `image`).
 - 1–3 sentences. Bullets only for launch and bundled entries.
+- One language for all entries of a project.
 
 ## Grouping (package)
 
-By `version` when entries have one, else by month. Unreleased entries get a "Not live yet" group, shown outside production only. One language per project.
+By `version` when entries have one, else by day. Unreleased entries get a "Not live yet" group, shown outside production only.

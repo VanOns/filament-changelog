@@ -39,8 +39,21 @@ it('groups unreleased entries, versions and months', function () {
 
     $groups = app(Changelog::class)->groups();
 
-    expect(array_column($groups, 'label'))->toBe(['Not live yet', 'v2.0.0', 'September 2026'])
-        ->and(array_column($groups, 'description'))->toBe([null, 'Released on 1 October 2026', null]);
+    expect(array_column($groups, 'label'))->toBe(['Not live yet', 'v2.0.0', '1 September 2026'])
+        ->and(array_column($groups, 'description'))->toBe([null, 'Released on 1 October 2026', null])
+        ->and(array_column($groups, 'dated'))->toBe([false, true, false]);
+});
+
+it('puts entries of the same day in one group', function () {
+    writeEntry($this->directory, '2026-09-01-also-old.md', "title: \"Also old\"\ndate: 2026-09-01 16:45\ntype: new");
+    writeEntry($this->directory, '2026-08-31-older.md', "title: \"Older\"\ndate: 2026-08-31 10:00\ntype: new");
+
+    config(['filament-changelog.show_unreleased' => false]);
+
+    $groups = app(Changelog::class)->groups();
+
+    expect(array_column($groups, 'label'))->toBe(['v2.0.0', '1 September 2026', '31 August 2026'])
+        ->and(array_map(fn (array $group): int => count($group['entries']), $groups))->toBe([1, 2, 1]);
 });
 
 it('lists entries of one moment in the order of the configured types', function () {

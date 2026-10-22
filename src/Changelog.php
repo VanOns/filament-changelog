@@ -80,10 +80,11 @@ class Changelog
     }
 
     /**
-     * Entries grouped by version, or by month for entries without one. Unreleased entries get their own group.
+     * Entries grouped by version, or by day for entries without one. Unreleased entries get their own group.
+     * `dated` tells whether the entries show their own date: only in version groups, which can span days.
      *
      * @param  list<Entry>|null  $entries  defaults to all entries
-     * @return list<array{label: string, description: ?string, entries: list<Entry>}>
+     * @return list<array{label: string, description: ?string, dated: bool, entries: list<Entry>}>
      */
     public function groups(?array $entries = null): array
     {
@@ -95,14 +96,16 @@ class Changelog
             $key = $this->groupKey($entry);
 
             $groups[$key] ??= $entry->date ? [
-                'label' => $entry->version ?? ucfirst($entry->date->locale($locale)->translatedFormat('F Y')),
+                'label' => $entry->version ?? $entry->date->locale($locale)->translatedFormat('j F Y'),
                 'description' => $entry->version
                     ? __('filament-changelog::changelog.released_on', ['date' => $entry->date->locale($locale)->translatedFormat('j F Y')])
                     : null,
+                'dated' => $entry->version !== null,
                 'entries' => [],
             ] : [
                 'label' => __('filament-changelog::changelog.unreleased'),
                 'description' => null,
+                'dated' => false,
                 'entries' => [],
             ];
 
@@ -118,7 +121,7 @@ class Changelog
             return EntryParser::UNRELEASED;
         }
 
-        return $entry->version ?? $entry->date->format('Y-m');
+        return $entry->version ?? $entry->date->format('Y-m-d');
     }
 
 

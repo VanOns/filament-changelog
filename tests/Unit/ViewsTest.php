@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->directory = changelogDirectory();
@@ -8,6 +9,22 @@ beforeEach(function () {
 
 afterEach(function () {
     File::deleteDirectory($this->directory);
+});
+
+it('shows the type as an icon and the categories at the bottom of the card', function () {
+    writeEntry($this->directory, '2026-10-22-schedule-pages.md', "title: \"Schedule pages\"\ndate: 2026-10-22 14:30\ntype: new\ncategory: [cms, website]");
+
+    $html = view('filament-changelog::partials.entry', [
+        'entry' => parseEntry($this->directory, '2026-10-22-schedule-pages.md')->entry,
+        'trackUnread' => false,
+        'imageUrl' => null,
+        'showDate' => false,
+    ])->render();
+
+    expect($html)->not->toContain('fcl-entry-meta', 'fcl-entry-item-dated')
+        ->and($html)->toContain('--fcl-type: var(--success-500)', '--fcl-type-text: var(--success-600)')
+        ->and(Str::between($html, 'fcl-entry-dot-icon', '</span>'))->toContain('title="New"', 'fcl-entry-dot-svg')
+        ->and(Str::after($html, 'fcl-entry-categories'))->toContain('CMS', 'Website');
 });
 
 it('shows a filter only when there is something to choose', function () {

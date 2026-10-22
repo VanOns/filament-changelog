@@ -12,7 +12,7 @@ $panel->plugins([
 ]);
 ```
 
-This adds a **What's new** page to the panel and a button to it left of the user menu. The button shows a dot when there are entries the user hasn't seen yet. The page lists the entries newest first, grouped by release when entries have a `version`, and by month otherwise. Highlighted entries stand out, and entries added since the user's previous visit are marked. A search field in the header filters on title and text. Next to it are a category filter, when entries have categories, and a type filter, when entries use more than one type. Entries without a category only show when no category is selected. The page shows 50 entries, with a **Show more** button for the rest.
+This adds a **What's new** page to the panel and a button to it left of the user menu. The button shows a dot when there are entries the user hasn't seen yet. The page lists the entries newest first, grouped by release when entries have a `version`, and by day otherwise. On wide screens, the group's date or version stays in view on the left while scrolling. Highlighted entries stand out, and entries added since the user's previous visit are marked. A search field in the header filters on title and text. Next to it are a category filter, when entries have categories, and a type filter, when entries use more than one type. Entries without a category only show when no category is selected. The page shows 50 entries, with a **Show more** button for the rest.
 
 ### Options
 
@@ -62,7 +62,7 @@ An entry's `type` says what kind of change it is, its optional `category` where 
 ],
 ```
 
-- `color` is a Filament color, used for the type's dot on the page and its badge in the widget. Categories are gray unless you set one.
+- `color` is a Filament color, used for the type's icon on the timeline and its badge in the widget. Categories are gray unless you set one.
 - Labels come from `label` (a string or translation key) when set, else from the language files (`types.<key>` and `categories.<key>`), else from the key.
 - The order of the types is the order of entries on the same date and time.
 - `changelog:validate` reports entries with a type or category that isn't in the config.

@@ -46,6 +46,7 @@
                                     @include('filament-changelog::partials.entry', [
                                         'entry' => $entry,
                                         'trackUnread' => $unread !== null,
+                                        'showDate' => $group['dated'],
                                         'imageUrl' => $this->getImageUrl($entry),
                                     ])
                                 @endforeach
