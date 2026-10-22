@@ -29,7 +29,8 @@ Skill files (resolve against the skill's base directory). Read `format.md` and `
 - **Package repo** (`composer.json` `type` is `library`, or `src/` without `app/`) → stop. Its `CHANGELOG.md` is developer-facing. Never write to `CHANGELOG.md`.
 - **Changelog package**: when `van-ons/filament-changelog` is in `composer.json`, the entries folder is its `path` config (default `resources/changelog/`), entries are checked with `php artisan changelog:validate`, and the guideline ships with the package. Below, `resources/changelog/` means that folder.
 - **Release flow**: the project dates entries on release when `changelog:release` appears in `.github/workflows/*`, `.gitlab-ci.yml`, deploy scripts or the project rules, or an entry has `date: unreleased`. Not clear → ask once with AskUserQuestion: **Date on release** (entries get `date: unreleased`) / **Date when writing**. Never write `unreleased` in a project without a release step: production hides those entries.
-- **Entries**: list `resources/changelog/*.md`. Read the 5–8 newest by `date` as style samples. Collect refs: `grep -h '^refs:' resources/changelog/*.md`.
+- **Entries**: list `resources/changelog/*.md`. Read the 5–8 newest by `date` as style samples, and note which `category` they use for which kind of change.
+- **Types and categories**: `php artisan about --only=filament_changelog` lists the ones the app uses, with their labels. Use only these. Without `vendor/`: the `types` and `categories` keys in `config/filament-changelog.php`, else the package defaults (types `new`, `improved`, `fixed`; categories `cms`, `website`). Collect refs: `grep -h '^refs:' resources/changelog/*.md`.
 - **Repo**: `git remote get-url origin` (GitHub, GitLab or other), current branch, version tags (`git tag --sort=-v:refname --format='%(refname:short) %(creatordate:short)' | head`), commit style and ticket keys (`git log --oneline -30`).
 - **UI labels**: the panel's lang files (e.g. `lang/<locale>/panel/*.php`), resource labels and navigation, so entries name things exactly as users see them.
 - **Tools**: check what this mode needs (below).
@@ -176,6 +177,8 @@ Per `format.md` and `style.md`:
 2. Check the draft against the newest entries (style.md, Consistency) and the UI labels against the lang files.
 3. Fields:
    - `refs`: always, when known.
+   - `category`: where users notice the change, from the configured categories (`categories` in `config/filament-changelog.php`, by default `cms` and `website`). Changes in `app/Filament` → `cms`; front-end views, JS, CSS and routes → `website`; both → a list. A project's own categories: go by their name and label (e.g. `emails` for `app/Mail`, `app/Notifications` and mail views). Use them the way the existing entries do: the same kind of change gets the same category. Leave it out when none fits.
+   - `type`: one of the configured types (by default `new`, `improved`, `fixed`).
    - `version`: when a tag contains the change.
    - `highlight`: only when picked.
    - `image`: only when the user supplies one, or approves a chrome-devtools screenshot. Never invent paths.

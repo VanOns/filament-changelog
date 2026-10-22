@@ -66,6 +66,7 @@ An entry's `type` says what kind of change it is, its optional `category` where 
 - Labels come from `label` (a string or translation key) when set, else from the language files (`types.<key>` and `categories.<key>`), else from the key.
 - The order of the types is the order of entries on the same date and time.
 - `changelog:validate` reports entries with a type or category that isn't in the config.
+- `php artisan about --only=filament_changelog` lists the types and categories the app uses, with their labels. The Boost guideline lists them too, as they were when the guidelines were last generated.
 
 ## Unread entries
 

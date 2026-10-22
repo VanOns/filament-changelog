@@ -90,3 +90,12 @@ it('offers only the types and categories the entries use', function () {
         'categories' => ['cms' => 'CMS', 'website' => 'Website'],
     ]);
 });
+
+it('lists the types and categories in php artisan about', function () {
+    config(['filament-changelog.categories' => ['cms' => [], 'emails' => ['label' => 'E-mails']]]);
+
+    $this->artisan('about', ['--only' => 'filament_changelog'])
+        ->expectsOutputToContain('new (New), improved (Improved), fixed (Fixed)')
+        ->expectsOutputToContain('cms (CMS), emails (E-mails)')
+        ->assertSuccessful();
+});

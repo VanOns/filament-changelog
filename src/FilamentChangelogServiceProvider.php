@@ -4,6 +4,7 @@ namespace VanOns\FilamentChangelog;
 
 use Filament\Support\Assets\Css;
 use Filament\Support\Facades\FilamentAsset;
+use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Support\ServiceProvider;
 use VanOns\FilamentChangelog\Console\MakeCommand;
 use VanOns\FilamentChangelog\Console\ReleaseCommand;
@@ -60,6 +61,13 @@ class FilamentChangelogServiceProvider extends ServiceProvider
                 MakeCommand::class,
                 ReleaseCommand::class,
                 ValidateCommand::class,
+            ]);
+
+            AboutCommand::add('Filament Changelog', fn (): array => [
+                'Path' => (string) config('filament-changelog.path'),
+                'Types' => str_replace('`', '', Terms::describe(Terms::types())),
+                'Categories' => str_replace('`', '', Terms::describe(Terms::categories())),
+                'Unreleased entries' => config('filament-changelog.show_unreleased') ? 'shown' : 'hidden',
             ]);
         }
 

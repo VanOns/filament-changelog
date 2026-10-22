@@ -43,6 +43,24 @@ class Terms
     }
 
     /**
+     * The keys with their labels, e.g. "`new` (New), `fixed` (Fixed)", for the AI guidelines and `about`.
+     *
+     * @param  array<string, array{label: string, color: string, icon: ?string}>  $terms
+     */
+    public static function describe(array $terms): string
+    {
+        if ($terms === []) {
+            return 'none';
+        }
+
+        return implode(', ', array_map(
+            fn (string $key, array $term): string => "`{$key}` ({$term['label']})",
+            array_keys($terms),
+            $terms,
+        ));
+    }
+
+    /**
      * Order of entries with the same date: the order of the types in the config.
      */
     public static function rank(string $type): int
