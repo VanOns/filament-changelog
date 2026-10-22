@@ -13,7 +13,7 @@ type: new
 Je kunt een pagina nu op een later moment automatisch laten publiceren.
 ```
 
-Name the file `<slug>.md`, without a date, e.g. `resources/changelog/paginas-inplannen.md`.
+Name the file `<slug>.md`, without a date, e.g. `resources/changelog/paginas-inplannen.md`. `php artisan changelog:make "Pagina's inplannen" -u` (or `--unreleased`) creates it for you.
 
 ## The command
 

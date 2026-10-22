@@ -2,6 +2,16 @@
 
 One Markdown file per entry, in `resources/changelog/` (config `filament-changelog.path`). Check them with `php artisan changelog:validate`.
 
+## Creating an entry
+
+```bash
+php artisan changelog:make "Pagina's inplannen"
+```
+
+Creates `resources/changelog/<today>-paginas-inplannen.md` with the frontmatter filled in: the name as `title`, the current time as `date` and `type: new`. Comments in the file list the optional keys. Replace the placeholder text below the frontmatter and adjust the rest; until it's replaced, `changelog:validate` reports the entry and the page leaves it out.
+
+The name can also be a slug (`paginas-inplannen`). Add `--unreleased` (short: `-u`) in projects that date entries on release: the file is then named `paginas-inplannen.md` with `date: unreleased` (see [Releasing](releasing.md)).
+
 Entries are written for the people using the panel, not for developers: what they can now do or see, and where, in plain words. The `changelog` skill that ships with the package has the full writing guide.
 
 ## Location

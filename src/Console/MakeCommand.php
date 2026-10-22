@@ -1,0 +1,76 @@
+<?php
+
+namespace VanOns\FilamentChangelog\Console;
+
+use Illuminate\Console\Command;
+use Illuminate\Support\Str;
+use VanOns\FilamentChangelog\Changelog;
+use VanOns\FilamentChangelog\EntryParser;
+
+class MakeCommand extends Command
+{
+    protected $signature = 'changelog:make
+        {name : Title or slug of the entry, e.g. "Schedule pages"}
+        {--u|unreleased : Leave the date to `changelog:release`}
+        {--path= : Folder with the entries, defaults to the configured path}';
+
+    protected $description = 'Create a changelog entry from a template';
+
+    public function handle(Changelog $changelog): int
+    {
+        $name = trim((string) $this->argument('name'));
+        $slug = Str::slug($name);
+
+        if ($slug === '') {
+            $this->components->error('The name needs at least one letter or digit.');
+
+            return self::FAILURE;
+        }
+
+        $directory = $this->option('path') ?: $changelog->directory();
+        $unreleased = (bool) $this->option('unreleased');
+        $date = now()->format('Y-m-d H:i');
+        $file = ($unreleased ? '' : substr($date, 0, 10) . '-') . $slug . '.md';
+        $path = $directory . '/' . $file;
+
+        if (file_exists($path)) {
+            $this->components->error("{$file} already exists.");
+
+            return self::FAILURE;
+        }
+
+        if (!is_dir($directory)) {
+            mkdir($directory, 0755, true);
+        }
+
+        $title = str_contains($name, ' ') ? $name : Str::ucfirst(str_replace('-', ' ', $slug));
+
+        file_put_contents($path, $this->template($title, $unreleased ? EntryParser::UNRELEASED : $date));
+
+        $this->components->info('Created ' . Str::after($path, base_path() . '/') . '.');
+        $this->line('  Replace the placeholder text, then check the entry with <comment>php artisan changelog:validate</comment>.');
+
+        return self::SUCCESS;
+    }
+
+    protected function template(string $title, string $date): string
+    {
+        $title = addcslashes($title, '"\\');
+        $placeholder = EntryParser::PLACEHOLDER;
+
+        return <<<MD
+            ---
+            title: "{$title}"
+            date: {$date}
+            type: new #new, improved or fixed
+            #Optional:
+            #version: v1.0.0
+            #highlight: true
+            #image: images/name.webp
+            #refs: [TICKET-123, "#123"]
+            ---
+            {$placeholder}.
+
+            MD;
+    }
+}

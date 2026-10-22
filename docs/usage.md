@@ -81,6 +81,10 @@ FilamentChangelogPlugin::make()
 
 Parsed entries are cached until a file in the changelog folder changes, so editing or adding an entry shows up right away. Set `cache` to `false` in the config to parse the entries on every request.
 
+## Creating entries
+
+`php artisan changelog:make "Schedule pages"` creates an entry file from a template, with today's date. See [Entries](entries.md#creating-an-entry).
+
 ## Validating entries
 
 Check every entry against the [entry format](entries.md):

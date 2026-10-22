@@ -16,6 +16,11 @@ class EntryParser
 
     public const UNRELEASED = 'unreleased';
 
+    /**
+     * Start of the body `changelog:make` writes; entries that still contain it are left out.
+     */
+    public const PLACEHOLDER = 'Replace this text';
+
     public static function isSafeImagePath(string $image): bool
     {
         return preg_match('/^images\/[A-Za-z0-9_\/.-]+$/', $image) === 1
@@ -113,6 +118,8 @@ class EntryParser
 
         if ($body === '') {
             $errors[] = 'The body is empty.';
+        } elseif (str_contains($body, self::PLACEHOLDER)) {
+            $errors[] = 'The body still contains the placeholder text.';
         }
 
         if (preg_match('/^#{1,6}\s/m', $body)) {

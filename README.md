@@ -45,6 +45,12 @@ type: new
 You can now publish a page automatically at a later moment. Pick a date and time under **Publish at**.
 ```
 
+Or let the package create the file from a template, with today's date in its name:
+
+```bash
+php artisan changelog:make "Schedule pages"
+```
+
 Check the entries with `php artisan changelog:validate`. See [Entries](https://github.com/VanOns/filament-changelog/blob/main/docs/entries.md) for all keys.
 
 To make sure pull requests that change what users see come with an entry, add the [changelog entry check](https://github.com/VanOns/filament-changelog/blob/main/docs/changelog-entry-check.md) GitHub Action.
