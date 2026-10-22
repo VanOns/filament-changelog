@@ -36,6 +36,56 @@
     gap: 2rem;
 }
 
+/* Our own clear button replaces the browser's */
+.fcl-search {
+    position: relative;
+}
+
+.fcl-search input {
+    padding-inline-end: 2.25rem;
+}
+
+.fcl-search input::-webkit-search-cancel-button {
+    display: none;
+    appearance: none;
+}
+
+.fcl-search-clear {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--gray-400);
+    translate: 0 -50%;
+    cursor: pointer;
+}
+
+.fcl-search-clear:hover {
+    color: var(--gray-600);
+}
+
+.dark .fcl-search-clear:hover {
+    color: var(--gray-200);
+}
+
+.fcl-search-clear:focus-visible {
+    outline: 2px solid var(--primary-600);
+    outline-offset: 1px;
+}
+
+.fcl-search-clear-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
 .fcl-filters {
     display: flex;
     flex-wrap: wrap;
