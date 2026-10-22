@@ -175,3 +175,14 @@ it('resolves the link to a URL', function () {
         ->and($b->linkUrl())->toBe('https://example.com/help')->and($b->linkIsExternal())->toBeTrue()
         ->and($c->linkUrl())->toBeNull();
 });
+
+it('warns about a date in the future', function () {
+    $this->travelTo('2026-10-22 12:00:00');
+
+    writeEntry($this->directory, '2026-11-01-later.md', "title: \"Later\"\ndate: 2026-11-01 09:00\ntype: new");
+
+    $result = parseEntry($this->directory, '2026-11-01-later.md');
+
+    expect($result->entry)->not->toBeNull()
+        ->and($result->warnings)->toBe(['The date is in the future: the entry shows from 2026-11-01 09:00.']);
+});

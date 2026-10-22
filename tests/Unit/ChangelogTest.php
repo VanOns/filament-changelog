@@ -125,6 +125,18 @@ it('caches the rendered HTML with the entries', function () {
     expect((string) collect(app(Changelog::class)->entries())->firstWhere('file', 'soon.md')->html())->toBe($soon['html']);
 });
 
+it('shows an entry dated in the future from that moment', function () {
+    writeEntry($this->directory, '2026-11-01-later.md', "title: \"Later\"\ndate: 2026-11-01 09:00\ntype: new");
+    config(['filament-changelog.show_unreleased' => false]);
+
+    $this->travelTo('2026-11-01 08:59:00');
+    expect(entryFiles())->not->toContain('2026-11-01-later.md');
+
+    $this->travelTo('2026-11-01 09:00:00');
+    app()->forgetScopedInstances();
+    expect(entryFiles()[0])->toBe('2026-11-01-later.md');
+});
+
 it('lists the types and categories in php artisan about', function () {
     config(['filament-changelog.categories' => ['cms' => [], 'emails' => ['label' => 'E-mails']]]);
 

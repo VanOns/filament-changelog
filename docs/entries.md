@@ -49,7 +49,7 @@ Je kunt een pagina nu op een later moment automatisch laten publiceren. Kies bij
 | Key | Required | Value |
 |---|---|---|
 | `title` | yes | Double-quoted string (escape `"` as `\"`). Sentence case, ≤ ~6 words, no period. |
-| `date` | yes | `YYYY-MM-DD HH:MM`, 24h, app timezone. Always include the time: YAML reads a bare date as a timestamp. Or `unreleased` when the change isn't live yet: the release sets the date. |
+| `date` | yes | `YYYY-MM-DD HH:MM`, 24h, app timezone. Always include the time: YAML reads a bare date as a timestamp. Or `unreleased` when the change isn't live yet: the release sets the date. A date in the future hides the entry until that moment. |
 | `type` | yes | One of the configured types (`types` in the config). By default `new` \| `improved` \| `fixed`. |
 | `category` | no | Where the change happened: one or a list of the configured categories (`categories` in the config), e.g. `website` or `[cms, website]`. By default `cms` and `website`. |
 | `version` | no | Release tag that contains the entry, e.g. `v2.9.1`. Only in projects that tag releases. Quote it when it looks like a number (`"2.1"`). |

@@ -26,15 +26,19 @@ class Changelog
     }
 
     /**
-     * Valid entries, unreleased first when shown, then newest first.
+     * Valid entries, unreleased first when shown, then newest first. Entries dated in the future show from that moment.
      *
      * @return list<Entry>
      */
     public function entries(): array
     {
-        return $this->entries ??= config('filament-changelog.show_unreleased', false)
-            ? $this->load()
-            : array_values(array_filter($this->load(), fn (Entry $entry): bool => $entry->isReleased()));
+        $showUnreleased = (bool) config('filament-changelog.show_unreleased', false);
+        $now = now();
+
+        return $this->entries ??= array_values(array_filter(
+            $this->load(),
+            fn (Entry $entry): bool => $entry->date ? $entry->date->lessThanOrEqualTo($now) : $showUnreleased,
+        ));
     }
 
     /**

@@ -119,6 +119,10 @@ class EntryParser
             $link = null;
         }
 
+        if ($date && $date->isFuture()) {
+            $warnings[] = "The date is in the future: the entry shows from {$date->format('Y-m-d H:i')}.";
+        }
+
         $refs = $data['refs'] ?? [];
 
         if (!is_array($refs) || !array_is_list($refs)) {
