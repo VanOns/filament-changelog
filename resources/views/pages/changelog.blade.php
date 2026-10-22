@@ -47,7 +47,7 @@
                                         'entry' => $entry,
                                         'trackUnread' => $unread !== null,
                                         'showDate' => $group['dated'],
-                                        'imageUrl' => $this->getImageUrl($entry),
+                                        'imageUrls' => $this->getImageUrls($entry),
                                     ])
                                 @endforeach
                             </div>

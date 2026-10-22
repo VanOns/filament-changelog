@@ -71,7 +71,7 @@ class MakeCommand extends Command
             #Optional:{$category}
             #version: v1.0.0
             #highlight: true
-            #image: images/name.webp
+            #image: images/name.webp #or a list: [images/one.webp, images/two.webp]
             #refs: [TICKET-123, "#123"]
             ---
             {$placeholder}.

@@ -18,6 +18,12 @@ return [
     'show_more' => 'Show more',
     'released_on' => 'Released on :date',
     'unreleased' => 'Not live yet',
+    'image_alt' => ':title (:number of :total)',
+    'images' => [
+        'previous' => 'Previous image',
+        'next' => 'Next image',
+        'close' => 'Close',
+    ],
     'filters' => [
         'all_types' => 'All types',
         'all_categories' => 'All categories',

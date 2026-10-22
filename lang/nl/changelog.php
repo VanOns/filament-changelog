@@ -18,6 +18,12 @@ return [
     'show_more' => 'Meer tonen',
     'released_on' => 'Uitgebracht op :date',
     'unreleased' => 'Nog niet live',
+    'image_alt' => ':title (:number van :total)',
+    'images' => [
+        'previous' => 'Vorige afbeelding',
+        'next' => 'Volgende afbeelding',
+        'close' => 'Sluiten',
+    ],
     'filters' => [
         'all_types' => 'Alle soorten',
         'all_categories' => 'Alle categorieën',

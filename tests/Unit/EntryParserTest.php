@@ -120,3 +120,28 @@ it('takes the types and categories from the config', function () {
         ->and($entry->categoryTerms()[0]['label'])->toBe('Mobile app')
         ->and(parseEntry($this->directory, '2026-10-22-schedule-pages.md')->errors[0])->toBe('`type` must be one of: security.');
 });
+
+it('reads one or more images', function (string $image, array $expected) {
+    File::ensureDirectoryExists($this->directory . '/images');
+    touch($this->directory . '/images/list.webp');
+    touch($this->directory . '/images/edit.png');
+
+    writeEntry($this->directory, '2026-10-22-schedule-pages.md', "title: \"Schedule pages\"\ndate: 2026-10-22 14:30\ntype: new\nimage: {$image}");
+
+    expect(parseEntry($this->directory, '2026-10-22-schedule-pages.md')->entry->images)->toBe($expected);
+})->with([
+    'one' => ['images/list.webp', ['images/list.webp']],
+    'a list' => ['[images/list.webp, images/edit.png]', ['images/list.webp', 'images/edit.png']],
+]);
+
+it('rejects a missing image or one outside the images folder', function () {
+    File::ensureDirectoryExists($this->directory . '/images');
+    touch($this->directory . '/images/list.webp');
+
+    writeEntry($this->directory, '2026-10-22-schedule-pages.md', "title: \"Schedule pages\"\ndate: 2026-10-22 14:30\ntype: new\nimage: [images/list.webp, images/missing.webp, ../secret.png]");
+
+    expect(parseEntry($this->directory, '2026-10-22-schedule-pages.md')->errors)->toBe([
+        'Image not found: images/missing.webp.',
+        '`image` must be a PNG, JPG, GIF, WebP or AVIF file in images/, e.g. images/name.webp.',
+    ]);
+});

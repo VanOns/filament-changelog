@@ -17,7 +17,7 @@ it('shows the type as an icon and the categories at the bottom of the card', fun
     $html = view('filament-changelog::partials.entry', [
         'entry' => parseEntry($this->directory, '2026-10-22-schedule-pages.md')->entry,
         'trackUnread' => false,
-        'imageUrl' => null,
+        'imageUrls' => [],
         'showDate' => false,
     ])->render();
 
@@ -43,4 +43,25 @@ it('shows a filter only when there is something to choose', function () {
 
     expect($html)->toContain('wire:model.live="filterCategory"', '<option value="website">Website</option>')
         ->not->toContain('filterType');
+});
+
+it('shows one image full width, more in a strip with arrows and dots, all with a lightbox', function () {
+    writeEntry($this->directory, '2026-10-22-schedule-pages.md', "title: \"Schedule pages\"\ndate: 2026-10-22 14:30\ntype: new");
+    $entry = parseEntry($this->directory, '2026-10-22-schedule-pages.md')->entry;
+    $render = fn (array $imageUrls): string => view('filament-changelog::partials.entry', [
+        'entry' => $entry,
+        'trackUnread' => false,
+        'imageUrls' => $imageUrls,
+        'showDate' => false,
+    ])->render();
+
+    expect($render(['/changelog/images/list.webp']))
+        ->toContain('href="/changelog/images/list.webp" target="_blank"', 'alt="Schedule pages"', 'fcl-lightbox')
+        ->not->toContain('fcl-entry-gallery', 'fcl-strip-arrow', 'fcl-gallery-dot', 'fcl-lightbox-prev');
+
+    expect($html = $render(['/changelog/images/list.webp', '/changelog/images/edit.webp']))
+        ->toContain('fcl-entry-gallery', 'href="/changelog/images/edit.webp" target="_blank"', 'alt="Schedule pages (1 of 2)"', 'alt="Schedule pages (2 of 2)"')
+        ->toContain('fcl-strip-arrow-prev', 'fcl-strip-arrow-next', 'fcl-lightbox-prev', 'fcl-lightbox-next', 'fcl-lightbox-counter', 'aria-label="Next image"', 'aria-label="Close"')
+        ->and(substr_count($html, 'class="fcl-gallery-dot"'))->toBe(2)
+        ->and(substr_count($html, 'class="fcl-lightbox-image"'))->toBe(2);
 });

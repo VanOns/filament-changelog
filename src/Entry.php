@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 final readonly class Entry
 {
     /**
+     * @param  list<string>  $images
      * @param  list<string>  $refs
      * @param  list<string>  $categories
      */
@@ -20,7 +21,7 @@ final readonly class Entry
         public string $body,
         public ?string $version = null,
         public bool $highlight = false,
-        public ?string $image = null,
+        public array $images = [],
         public array $refs = [],
         public array $categories = [],
     ) {
@@ -79,7 +80,7 @@ final readonly class Entry
             'body' => $this->body,
             'version' => $this->version,
             'highlight' => $this->highlight,
-            'image' => $this->image,
+            'images' => $this->images,
             'refs' => $this->refs,
             'categories' => $this->categories,
         ];
@@ -98,7 +99,7 @@ final readonly class Entry
             body: $data['body'],
             version: $data['version'],
             highlight: $data['highlight'],
-            image: $data['image'],
+            images: $data['images'],
             refs: $data['refs'],
             categories: $data['categories'] ?? [],
         );

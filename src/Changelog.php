@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class Changelog
 {
-    protected const CACHE_KEY = 'filament-changelog.entries.v2';
+    protected const CACHE_KEY = 'filament-changelog.entries.v3';
 
     /**
      * @var list<Entry>|null

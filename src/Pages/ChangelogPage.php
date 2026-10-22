@@ -94,13 +94,18 @@ class ChangelogPage extends Page
         ];
     }
 
-    public function getImageUrl(Entry $entry): ?string
+    /**
+     * @return list<string>
+     */
+    public function getImageUrls(Entry $entry): array
     {
-        if ($entry->image === null) {
-            return null;
+        $panel = Filament::getCurrentPanel();
+
+        if (!$panel) {
+            return [];
         }
 
-        return Filament::getCurrentPanel()?->route('changelog.image', ['path' => $entry->image]);
+        return array_map(fn (string $image): string => $panel->route('changelog.image', ['path' => $image]), $entry->images);
     }
 
     public function updatedSearch(): void

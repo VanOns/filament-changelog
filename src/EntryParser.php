@@ -96,9 +96,15 @@ class EntryParser
             $errors[] = '`highlight` must be true or false.';
         }
 
-        $image = $data['image'] ?? null;
+        $images = $data['image'] ?? [];
+        $images = is_string($images) ? [$images] : $images;
 
-        if ($image !== null) {
+        if (!is_array($images) || !array_is_list($images)) {
+            $errors[] = '`image` must be an image or a list of them, e.g. images/name.webp.';
+            $images = [];
+        }
+
+        foreach ($images as $image) {
             if (!is_string($image) || !self::isSafeImagePath($image)) {
                 $errors[] = '`image` must be a PNG, JPG, GIF, WebP or AVIF file in images/, e.g. images/name.webp.';
             } elseif (!is_file($directory . '/' . $image)) {
@@ -157,7 +163,7 @@ class EntryParser
             body: $body,
             version: $version,
             highlight: $highlight,
-            image: $image,
+            images: array_values(array_unique($images)),
             refs: array_values(array_map(strval(...), array_filter($refs, is_scalar(...)))),
             categories: array_values(array_unique($categories)),
         ), [], $warnings);
