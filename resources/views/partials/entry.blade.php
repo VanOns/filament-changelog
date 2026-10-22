@@ -7,16 +7,16 @@
     @class(['fcl-entry-item', 'fcl-type-' . $entry->type, 'fcl-entry-item-dated' => $showDate ?? true])
     style="--fcl-type: var(--{{ $type['color'] }}-{{ $type['color'] === 'gray' ? 400 : 500 }}); --fcl-type-text: var(--{{ $type['color'] }}-600); --fcl-type-text-dark: var(--{{ $type['color'] }}-400)"
 >
-    @if ($type['icon'])
-        <span class="fcl-entry-dot fcl-entry-dot-icon" title="{{ $type['label'] }}">
+    <span
+        @class(['fcl-entry-dot', 'fcl-entry-dot-icon' => $type['icon']])
+        x-tooltip="{ content: @js($type['label']), theme: $store.theme }"
+    >
+        @if ($type['icon'])
             <x-filament::icon :icon="$type['icon']" class="fcl-entry-dot-svg" />
-            <span class="fcl-sr-only">{{ $type['label'] }}</span>
-        </span>
-    @else
-        <span class="fcl-entry-dot" title="{{ $type['label'] }}">
-            <span class="fcl-sr-only">{{ $type['label'] }}</span>
-        </span>
-    @endif
+        @endif
+
+        <span class="fcl-sr-only">{{ $type['label'] }}</span>
+    </span>
 
     <article @class(['fcl-entry', 'fcl-entry-highlight' => $entry->highlight])>
         @if ($showDate ?? true)

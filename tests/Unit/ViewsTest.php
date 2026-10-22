@@ -23,7 +23,7 @@ it('shows the type as an icon and the categories at the bottom of the card', fun
 
     expect($html)->not->toContain('fcl-entry-meta', 'fcl-entry-item-dated')
         ->and($html)->toContain('--fcl-type: var(--success-500)', '--fcl-type-text: var(--success-600)')
-        ->and(Str::between($html, 'fcl-entry-dot-icon', '</span>'))->toContain('title="New"', 'fcl-entry-dot-svg')
+        ->and(Str::between($html, 'fcl-entry-dot-icon', '</span>'))->toContain('x-tooltip', 'New', 'fcl-entry-dot-svg')
         ->and(Str::after($html, 'fcl-entry-categories'))->toContain('CMS', 'Website');
 });
 
