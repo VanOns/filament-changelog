@@ -23,9 +23,13 @@
                                     {{ $entry->type->getLabel() }}
                                 </x-filament::badge>
 
-                                <time datetime="{{ $entry->date->toIso8601String() }}">
-                                    {{ $entry->date->locale(app()->getLocale())->translatedFormat('j M') }}
-                                </time>
+                                @if ($entry->date)
+                                    <time datetime="{{ $entry->date->toIso8601String() }}">
+                                        {{ $entry->date->locale(app()->getLocale())->translatedFormat('j M') }}
+                                    </time>
+                                @else
+                                    <span>{{ __('filament-changelog::changelog.unreleased') }}</span>
+                                @endif
                             </span>
                         </a>
                     </li>

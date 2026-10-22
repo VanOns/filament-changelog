@@ -13,6 +13,7 @@ return [
     'clear_search' => 'Zoekopdracht wissen',
     'show_more' => 'Meer tonen',
     'released_on' => 'Uitgebracht op :date',
+    'unreleased' => 'Nog niet live',
     'empty' => [
         'description' => 'Nieuwe functies en verbeteringen verschijnen hier.',
     ],

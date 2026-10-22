@@ -29,6 +29,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Unreleased entries
+    |--------------------------------------------------------------------------
+    |
+    | Entries with `date: unreleased` get their date from
+    | `php artisan changelog:release` when they go live. Until then they're
+    | shown as "Not live yet" outside production, so they can be checked on
+    | a test server, and hidden in production.
+    |
+    */
+
+    'show_unreleased' => env('CHANGELOG_SHOW_UNRELEASED', env('APP_ENV', 'production') !== 'production'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Permission
     |--------------------------------------------------------------------------
     |

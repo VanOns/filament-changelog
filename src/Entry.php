@@ -15,7 +15,7 @@ final readonly class Entry
     public function __construct(
         public string $file,
         public string $title,
-        public CarbonImmutable $date,
+        public ?CarbonImmutable $date,
         public EntryType $type,
         public string $body,
         public ?string $version = null,
@@ -23,6 +23,14 @@ final readonly class Entry
         public ?string $image = null,
         public array $refs = [],
     ) {
+    }
+
+    /**
+     * Unreleased entries have no date until `changelog:release` stamps one.
+     */
+    public function isReleased(): bool
+    {
+        return $this->date !== null;
     }
 
     public function slug(): string
@@ -48,8 +56,8 @@ final readonly class Entry
         return [
             'file' => $this->file,
             'title' => $this->title,
-            'date' => $this->date->format('Y-m-d H:i'),
-            'timezone' => $this->date->getTimezone()->getName(),
+            'date' => $this->date?->format('Y-m-d H:i'),
+            'timezone' => $this->date?->getTimezone()->getName(),
             'type' => $this->type->value,
             'body' => $this->body,
             'version' => $this->version,
@@ -67,7 +75,7 @@ final readonly class Entry
         return new self(
             file: $data['file'],
             title: $data['title'],
-            date: CarbonImmutable::createFromFormat('Y-m-d H:i', $data['date'], $data['timezone']),
+            date: $data['date'] === null ? null : CarbonImmutable::createFromFormat('Y-m-d H:i', $data['date'], $data['timezone']),
             type: EntryType::from($data['type']),
             body: $data['body'],
             version: $data['version'],

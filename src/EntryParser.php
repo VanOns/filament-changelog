@@ -14,6 +14,8 @@ class EntryParser
 
     public const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif'];
 
+    public const UNRELEASED = 'unreleased';
+
     public static function isSafeImagePath(string $image): bool
     {
         return preg_match('/^images\/[A-Za-z0-9_\/.-]+$/', $image) === 1
@@ -54,7 +56,8 @@ class EntryParser
             $warnings[] = 'The title ends with a period.';
         }
 
-        $date = $this->parseDate($data['date'] ?? null, $errors);
+        $unreleased = ($data['date'] ?? null) === self::UNRELEASED;
+        $date = $unreleased ? null : $this->parseDate($data['date'] ?? null, $errors);
 
         $type = is_string($data['type'] ?? null) ? EntryType::tryFrom($data['type']) : null;
 
@@ -98,7 +101,11 @@ class EntryParser
             $warnings[] = "Unknown key `{$key}`.";
         }
 
-        if (!preg_match('/^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/', $file, $name)) {
+        if ($unreleased) {
+            if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*\.md$/', $file) || preg_match('/^\d{4}-\d{2}-\d{2}-/', $file)) {
+                $errors[] = 'An unreleased entry is named slug.md, without a date. `changelog:release` adds the date.';
+            }
+        } elseif (!preg_match('/^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/', $file, $name)) {
             $errors[] = 'The file name must be YYYY-MM-DD-slug.md, with a lowercase slug of letters, digits and dashes.';
         } elseif ($date && $name[1] !== $date->format('Y-m-d')) {
             $errors[] = "The file name date {$name[1]} doesn't match `date` {$date->format('Y-m-d')}.";
@@ -143,7 +150,7 @@ class EntryParser
     protected function parseDate(mixed $value, array &$errors): ?CarbonImmutable
     {
         if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $value)) {
-            $errors[] = '`date` must be YYYY-MM-DD HH:MM, with a time and without seconds.';
+            $errors[] = '`date` must be YYYY-MM-DD HH:MM, with a time and without seconds, or `unreleased`.';
 
             return null;
         }

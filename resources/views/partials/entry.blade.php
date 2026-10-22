@@ -2,13 +2,17 @@
     <span class="fcl-entry-dot" aria-hidden="true"></span>
 
     <div class="fcl-entry-meta">
-        <time datetime="{{ $entry->date->toIso8601String() }}">
-            {{ $entry->date->locale(app()->getLocale())->translatedFormat('j F Y') }}
-        </time>
+        @if ($entry->date)
+            <time datetime="{{ $entry->date->toIso8601String() }}">
+                {{ $entry->date->locale(app()->getLocale())->translatedFormat('j F Y') }}
+            </time>
+        @else
+            <span>{{ __('filament-changelog::changelog.unreleased') }}</span>
+        @endif
         <span aria-hidden="true">·</span>
         <span class="fcl-entry-type">{{ $entry->type->getLabel() }}</span>
 
-        @if ($trackUnread)
+        @if ($trackUnread && $entry->date)
             <span
                 class="fcl-unread-dot"
                 title="{{ __('filament-changelog::changelog.unread_marker') }}"

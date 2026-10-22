@@ -6,6 +6,7 @@ use BackedEnum;
 use Filament\Facades\Filament;
 use Filament\Pages\Page;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -75,15 +76,15 @@ class ChangelogPage extends Page
     public static function unreadState(): ?array
     {
         $user = Filament::auth()->user();
-        $entries = app(Changelog::class)->entries();
+        $newest = Arr::first(app(Changelog::class)->entries(), fn (Entry $entry): bool => $entry->isReleased())?->date;
 
-        if (!$user || $entries === [] || !FilamentChangelogPlugin::current()->isUnreadEnabled()) {
+        if (!$user || !$newest || !FilamentChangelogPlugin::current()->isUnreadEnabled()) {
             return null;
         }
 
         return [
             'key' => 'filament-changelog.last-opened.' . substr(sha1($user::class . ':' . $user->getAuthIdentifier()), 0, 16),
-            'newest' => $entries[0]->date->getTimestamp(),
+            'newest' => $newest->getTimestamp(),
             'fallback' => now()->subDays((int) config('filament-changelog.unread.initial_days', 30))->getTimestamp(),
         ];
     }

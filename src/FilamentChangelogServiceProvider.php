@@ -5,6 +5,7 @@ namespace VanOns\FilamentChangelog;
 use Filament\Support\Assets\Css;
 use Filament\Support\Facades\FilamentAsset;
 use Illuminate\Support\ServiceProvider;
+use VanOns\FilamentChangelog\Console\ReleaseCommand;
 use VanOns\FilamentChangelog\Console\ValidateCommand;
 
 class FilamentChangelogServiceProvider extends ServiceProvider
@@ -55,6 +56,7 @@ class FilamentChangelogServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([
+                ReleaseCommand::class,
                 ValidateCommand::class,
             ]);
         }

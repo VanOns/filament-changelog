@@ -25,13 +25,15 @@ class Changelog
     }
 
     /**
-     * Valid entries, newest first.
+     * Valid entries, unreleased first when shown, then newest first.
      *
      * @return list<Entry>
      */
     public function entries(): array
     {
-        return $this->entries ??= $this->load();
+        return $this->entries ??= config('filament-changelog.show_unreleased', false)
+            ? $this->load()
+            : array_values(array_filter($this->load(), fn (Entry $entry): bool => $entry->isReleased()));
     }
 
     /**
@@ -43,7 +45,7 @@ class Changelog
     }
 
     /**
-     * Entries grouped by version, or by month for entries without one.
+     * Entries grouped by version, or by month for entries without one. Unreleased entries get their own group.
      *
      * @param  list<Entry>|null  $entries  defaults to all entries
      * @return list<array{label: string, description: ?string, entries: list<Entry>}>
@@ -57,11 +59,15 @@ class Changelog
         foreach ($entries as $entry) {
             $key = $this->groupKey($entry);
 
-            $groups[$key] ??= [
+            $groups[$key] ??= $entry->date ? [
                 'label' => $entry->version ?? ucfirst($entry->date->locale($locale)->translatedFormat('F Y')),
                 'description' => $entry->version
                     ? __('filament-changelog::changelog.released_on', ['date' => $entry->date->locale($locale)->translatedFormat('j F Y')])
                     : null,
+                'entries' => [],
+            ] : [
+                'label' => __('filament-changelog::changelog.unreleased'),
+                'description' => null,
                 'entries' => [],
             ];
 
@@ -73,6 +79,10 @@ class Changelog
 
     protected function groupKey(Entry $entry): string
     {
+        if (!$entry->date) {
+            return EntryParser::UNRELEASED;
+        }
+
         return $entry->version ?? $entry->date->format('Y-m');
     }
 
@@ -159,7 +169,7 @@ class Changelog
             }
         }
 
-        usort($entries, fn (Entry $a, Entry $b): int => [$b->date->getTimestamp(), $b->highlight] <=> [$a->date->getTimestamp(), $a->highlight]
+        usort($entries, fn (Entry $a, Entry $b): int => [$b->date?->getTimestamp() ?? PHP_INT_MAX, $b->highlight] <=> [$a->date?->getTimestamp() ?? PHP_INT_MAX, $a->highlight]
             ?: [$a->type->rank(), $a->file] <=> [$b->type->rank(), $b->file]);
 
         return $entries;

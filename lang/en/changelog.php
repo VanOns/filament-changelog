@@ -13,6 +13,7 @@ return [
     'clear_search' => 'Clear search',
     'show_more' => 'Show more',
     'released_on' => 'Released on :date',
+    'unreleased' => 'Not live yet',
     'empty' => [
         'description' => 'New features and improvements will show up here.',
     ],
