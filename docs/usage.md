@@ -40,7 +40,10 @@ FilamentChangelogPlugin::make()
     ->unread(false)
 
     // Who can open the page, overrides the `permission` config value:
-    ->authorize(fn (): bool => auth()->user()->isAdmin()),
+    ->authorize(fn (): bool => auth()->user()->isAdmin())
+
+    // Only entries with one of these scopes, and entries without one (every entry by default):
+    ->scope('branches'),
 ```
 
 The page title and labels come from the language files (`What's new` / `Wat is er nieuw`). Publish them to change the wording.
@@ -74,6 +77,34 @@ An entry's `type` says what kind of change it is, its optional `category` where 
 - The order of the types is the order of entries on the same date and time.
 - `changelog:validate` reports entries with a type or category that isn't in the config.
 - `php artisan about --only=filament_changelog` lists the types and categories the app uses, with their labels. The Boost guideline lists them too, as they were when the guidelines were last generated.
+
+## Scopes
+
+Scopes decide who sees an entry, e.g. when an app has an admin panel and a panel for its branches. List them in the config:
+
+```php
+// config/filament-changelog.php
+'scopes' => ['admin', 'branches'],
+```
+
+Give an entry one or more with `scope` (see [Entries](entries.md)), and tell each panel which scopes it shows:
+
+```php
+// Admin panel: every entry
+FilamentChangelogPlugin::make(),
+
+// Branches panel: entries for branches, and entries without a scope
+FilamentChangelogPlugin::make()->scope('branches'),
+
+// Or decide per request, e.g. by permission. Null shows every entry.
+FilamentChangelogPlugin::make()
+    ->scope(fn (): array => auth()->user()->can('manage branch') ? ['branches', 'managers'] : ['branches']),
+```
+
+- Entries without a scope show everywhere, so a change only admins see needs `scope: admin`.
+- The page, its filters, the unread dot and the widget only use the entries the panel shows.
+- Scopes are never shown to users. To show where a change happened, use a category.
+- `changelog:validate` reports entries with a scope that isn't in the config.
 
 ## Unread entries
 

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 
 /**
- * The entry types and categories from the config, with their labels.
+ * The entry types and categories from the config, with their labels, and the scopes.
  */
 class Terms
 {
@@ -24,6 +24,16 @@ class Terms
     public static function categories(): array
     {
         return static::resolve('categories');
+    }
+
+    /**
+     * The scopes an entry can be limited to. They're never shown, so they have no labels.
+     *
+     * @return list<string>
+     */
+    public static function scopes(): array
+    {
+        return array_values(array_map(strval(...), (array) config('filament-changelog.scopes', [])));
     }
 
     /**
@@ -71,11 +81,11 @@ class Terms
     }
 
     /**
-     * Changes whenever a type or category is added, removed or renamed.
+     * Changes whenever a type, category or scope is added, removed or renamed.
      */
     public static function fingerprint(): string
     {
-        return md5(implode(',', array_keys(static::types())) . '|' . implode(',', array_keys(static::categories())));
+        return md5(implode(',', array_keys(static::types())) . '|' . implode(',', array_keys(static::categories())) . '|' . implode(',', static::scopes()));
     }
 
     /**

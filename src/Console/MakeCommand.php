@@ -62,13 +62,15 @@ class MakeCommand extends Command
         $type = ($types[0] ?? 'new') . ' #' . implode(', ', $types);
         $categories = array_keys(Terms::categories());
         $category = $categories === [] ? '' : "\n#category: {$categories[0]} #" . implode(', ', $categories) . ', or a list: [' . implode(', ', $categories) . ']';
+        $scopes = Terms::scopes();
+        $scope = $scopes === [] ? '' : "\n#scope: {$scopes[0]} #" . implode(', ', $scopes) . ', or a list; leave out to show it everywhere';
 
         return <<<MD
             ---
             title: "{$title}"
             date: {$date}
             type: {$type}
-            #Optional:{$category}
+            #Optional:{$category}{$scope}
             #version: v1.0.0
             #highlight: true
             #image: images/name.webp #or a list: [images/one.webp, images/two.webp]

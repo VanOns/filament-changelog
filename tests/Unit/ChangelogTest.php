@@ -115,7 +115,7 @@ it('caches the rendered HTML with the entries', function () {
 
     app(Changelog::class)->entries();
 
-    $cached = Illuminate\Support\Facades\Cache::get('filament-changelog.entries.v5')['entries'];
+    $cached = Illuminate\Support\Facades\Cache::get('filament-changelog.entries.v6')['entries'];
     $soon = collect($cached)->firstWhere('file', 'soon.md');
 
     expect($soon['html'])->toBe("<p>You can now search the website.</p>\n");

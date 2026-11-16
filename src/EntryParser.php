@@ -9,7 +9,7 @@ use Throwable;
 
 class EntryParser
 {
-    public const KEYS = ['title', 'date', 'type', 'category', 'version', 'highlight', 'image', 'link', 'refs'];
+    public const KEYS = ['title', 'date', 'type', 'category', 'scope', 'version', 'highlight', 'image', 'link', 'refs'];
 
     public const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif'];
 
@@ -79,6 +79,17 @@ class EntryParser
             $categories = [];
         } elseif ($unknown = array_diff($categories, $allowed)) {
             $errors[] = '`category` must be one or more of: ' . ($allowed === [] ? '(none configured)' : implode(', ', $allowed)) . '. Unknown: ' . implode(', ', $unknown) . '.';
+        }
+
+        $scopes = $data['scope'] ?? [];
+        $scopes = is_string($scopes) ? [$scopes] : $scopes;
+        $allowedScopes = Terms::scopes();
+
+        if (!is_array($scopes) || !array_is_list($scopes) || array_filter($scopes, fn (mixed $scope): bool => !is_string($scope)) !== []) {
+            $errors[] = '`scope` must be a scope or a list of them, e.g. [admin, branches].';
+            $scopes = [];
+        } elseif ($unknown = array_diff($scopes, $allowedScopes)) {
+            $errors[] = '`scope` must be one or more of: ' . ($allowedScopes === [] ? '(none configured)' : implode(', ', $allowedScopes)) . '. Unknown: ' . implode(', ', $unknown) . '.';
         }
 
         $version = $data['version'] ?? null;
@@ -178,6 +189,7 @@ class EntryParser
             refs: array_values(array_map(strval(...), array_filter($refs, is_scalar(...)))),
             categories: array_values(array_unique($categories)),
             link: $link,
+            scopes: array_values(array_unique($scopes)),
         ), [], $warnings);
     }
 

@@ -13,6 +13,7 @@ final readonly class Entry
      * @param  list<string>  $images
      * @param  list<string>  $refs
      * @param  list<string>  $categories
+     * @param  list<string>  $scopes
      */
     public function __construct(
         public string $file,
@@ -26,6 +27,7 @@ final readonly class Entry
         public array $refs = [],
         public array $categories = [],
         public ?string $link = null,
+        public array $scopes = [],
         protected ?string $renderedHtml = null,
     ) {
     }
@@ -116,6 +118,7 @@ final readonly class Entry
             'refs' => $this->refs,
             'categories' => $this->categories,
             'link' => $this->link,
+            'scopes' => $this->scopes,
             'html' => $this->html()->toHtml(),
         ];
     }
@@ -137,6 +140,7 @@ final readonly class Entry
             refs: $data['refs'],
             categories: $data['categories'] ?? [],
             link: $data['link'] ?? null,
+            scopes: $data['scopes'] ?? [],
             renderedHtml: $data['html'] ?? null,
         );
     }
