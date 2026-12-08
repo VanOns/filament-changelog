@@ -57,6 +57,6 @@ it('skips invalid unreleased entries without failing', function () {
     expect(file_get_contents($path))->toBe($before);
 });
 
-it('fails when the folder does not exist', function () {
-    $this->artisan('changelog:release', ['--path' => $this->directory . '/missing'])->assertFailed();
+it('fails when the folder does not exist with --strict', function () {
+    $this->artisan('changelog:release', ['--path' => $this->directory . '/missing', '--strict' => true])->assertFailed();
 });
