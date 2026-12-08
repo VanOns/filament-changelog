@@ -44,6 +44,11 @@ class FilamentChangelogPlugin implements Plugin
 
     protected ?Closure $authorization = null;
 
+    /**
+     * @var string|list<string>|Closure|null
+     */
+    protected string | array | Closure | null $scope = null;
+
     public static function make(): static
     {
         return app(static::class);
@@ -154,6 +159,18 @@ class FilamentChangelogPlugin implements Plugin
         return $this;
     }
 
+    /**
+     * Only show entries with one of these scopes, and entries without a scope. Null shows every entry.
+     *
+     * @param  string|list<string>|Closure|null  $scope
+     */
+    public function scope(string | array | Closure | null $scope): static
+    {
+        $this->scope = $scope;
+
+        return $this;
+    }
+
     public function register(Panel $panel): void
     {
         if (!config('filament-changelog.enabled', true)) {
@@ -244,6 +261,16 @@ class FilamentChangelogPlugin implements Plugin
     public function getNavigationIcon(): string | BackedEnum | null
     {
         return $this->evaluate($this->navigationIcon);
+    }
+
+    /**
+     * @return list<string>|null
+     */
+    public function getScopes(): ?array
+    {
+        $scope = $this->evaluate($this->scope);
+
+        return $scope === null ? null : array_values(array_map(strval(...), (array) $scope));
     }
 
     public function isUnreadEnabled(): bool

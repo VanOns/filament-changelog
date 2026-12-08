@@ -76,6 +76,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Scopes
+    |--------------------------------------------------------------------------
+    |
+    | Who an entry is for, never shown. An entry's optional `scope` takes one
+    | or more of these, e.g. `scope: [admin, branches]`. A panel picks the
+    | scopes it shows with the plugin's `scope()` method; entries without a
+    | scope show everywhere, and panels without scopes show every entry.
+    |
+    */
+
+    'scopes' => [],
+
+    /*
+    |--------------------------------------------------------------------------
     | Unreleased entries
     |--------------------------------------------------------------------------
     |

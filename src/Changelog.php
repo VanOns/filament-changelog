@@ -8,12 +8,14 @@ use Illuminate\Support\Str;
 
 class Changelog
 {
-    protected const CACHE_KEY = 'filament-changelog.entries.v5';
+    protected const CACHE_KEY = 'filament-changelog.entries.v6';
 
     /**
-     * @var list<Entry>|null
+     * Visible entries per set of scopes.
+     *
+     * @var array<string, list<Entry>>
      */
-    protected ?array $entries = null;
+    protected array $entries = [];
 
     public function __construct(
         protected EntryParser $parser,
@@ -27,6 +29,7 @@ class Changelog
 
     /**
      * Valid entries, unreleased first when shown, then newest first. Entries dated in the future show from that moment.
+     * With the current panel's scopes, only entries without a scope or with one of them.
      *
      * @return list<Entry>
      */
@@ -34,10 +37,12 @@ class Changelog
     {
         $showUnreleased = (bool) config('filament-changelog.show_unreleased', false);
         $now = now();
+        $scopes = FilamentChangelogPlugin::current()->getScopes();
 
-        return $this->entries ??= array_values(array_filter(
+        return $this->entries[json_encode($scopes)] ??= array_values(array_filter(
             $this->load(),
-            fn (Entry $entry): bool => $entry->date ? $entry->date->lessThanOrEqualTo($now) : $showUnreleased,
+            fn (Entry $entry): bool => ($entry->date ? $entry->date->lessThanOrEqualTo($now) : $showUnreleased)
+                && ($scopes === null || $entry->scopes === [] || array_intersect($entry->scopes, $scopes) !== []),
         ));
     }
 
@@ -197,7 +202,7 @@ class Changelog
 
     public function flush(): void
     {
-        $this->entries = null;
+        $this->entries = [];
 
         Cache::forget(static::CACHE_KEY);
     }

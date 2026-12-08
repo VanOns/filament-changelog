@@ -5,6 +5,7 @@ namespace VanOns\FilamentChangelog\Pages;
 use BackedEnum;
 use Filament\Facades\Filament;
 use Filament\Pages\Page;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Arr;
 use Livewire\Attributes\Locked;
@@ -84,16 +85,34 @@ class ChangelogPage extends Page
     {
         $user = Filament::auth()->user();
         $newest = Arr::first(app(Changelog::class)->entries(), fn (Entry $entry): bool => $entry->isReleased())?->date;
+        $plugin = FilamentChangelogPlugin::current();
 
-        if (!$user || !$newest || !FilamentChangelogPlugin::current()->isUnreadEnabled()) {
+        if (!$user || !$newest || !$plugin->isUnreadEnabled()) {
             return null;
         }
 
         return [
-            'key' => 'filament-changelog.last-opened.' . substr(sha1($user::class . ':' . $user->getAuthIdentifier()), 0, 16),
+            'key' => static::unreadKey($user, $plugin->getScopes()),
             'newest' => $newest->getTimestamp(),
             'fallback' => now()->subDays((int) config('filament-changelog.unread.initial_days', 30))->getTimestamp(),
         ];
+    }
+
+    /**
+     * The localStorage key for when the user last opened the page, per set of scopes so panels
+     * with other entries keep their own. Without scopes, it's the key from before scopes existed.
+     *
+     * @param  list<string>|null  $scopes
+     */
+    protected static function unreadKey(Authenticatable $user, ?array $scopes): string
+    {
+        $identity = $user::class . ':' . $user->getAuthIdentifier();
+
+        if ($scopes !== null) {
+            $identity .= ':' . implode(',', $scopes);
+        }
+
+        return 'filament-changelog.last-opened.' . substr(sha1($identity), 0, 16);
     }
 
     /**

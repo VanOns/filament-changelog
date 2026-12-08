@@ -68,6 +68,7 @@ class FilamentChangelogServiceProvider extends ServiceProvider
                 'Path' => (string) config('filament-changelog.path'),
                 'Types' => str_replace('`', '', Terms::describe(Terms::types())),
                 'Categories' => str_replace('`', '', Terms::describe(Terms::categories())),
+                'Scopes' => implode(', ', Terms::scopes()) ?: 'none',
                 'Unreleased entries' => config('filament-changelog.show_unreleased') ? 'shown' : 'hidden',
             ]);
         }

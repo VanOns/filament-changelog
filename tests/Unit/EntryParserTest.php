@@ -105,6 +105,19 @@ it('rejects an unknown category', function () {
     expect(parseEntry($this->directory, '2026-10-22-schedule-pages.md')->errors[0])->toContain('one or more of: cms, website. Unknown: app.');
 });
 
+it('reads one or more scopes, configured as a list or as keys', function (array $scopes) {
+    config(['filament-changelog.scopes' => $scopes]);
+
+    writeEntry($this->directory, '2026-10-22-schedule-pages.md', "title: \"Schedule pages\"\ndate: 2026-10-22 14:30\ntype: new\nscope: [admin, branches]");
+    writeEntry($this->directory, '2026-10-22-safer-login.md', "title: \"Safer login\"\ndate: 2026-10-22 14:30\ntype: new\nscope: managers");
+
+    expect(parseEntry($this->directory, '2026-10-22-schedule-pages.md')->entry->scopes)->toBe(['admin', 'branches'])
+        ->and(parseEntry($this->directory, '2026-10-22-safer-login.md')->errors[0])->toContain('one or more of: admin, branches. Unknown: managers.');
+})->with([
+    'a list' => [['admin', 'branches']],
+    'keys' => [['admin' => [], 'branches' => []]],
+]);
+
 it('takes the types and categories from the config', function () {
     config([
         'filament-changelog.types' => ['security' => ['color' => 'danger']],
