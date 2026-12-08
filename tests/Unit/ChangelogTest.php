@@ -1,8 +1,13 @@
 <?php
 
+use Filament\Facades\Filament;
+use Filament\Panel;
+use Illuminate\Auth\GenericUser;
 use Illuminate\Support\Facades\File;
 use VanOns\FilamentChangelog\Changelog;
 use VanOns\FilamentChangelog\Entry;
+use VanOns\FilamentChangelog\FilamentChangelogPlugin;
+use VanOns\FilamentChangelog\Pages\ChangelogPage;
 
 beforeEach(function () {
     $this->directory = changelogDirectory();
@@ -80,6 +85,38 @@ it('filters on search, type and category', function () {
         ->and($files($changelog->filter(type: 'fixed')))->toBe(['2026-09-01-old.md'])
         ->and($files($changelog->filter(search: 'SEARCH the website', category: 'website')))->toBe(['soon.md'])
         ->and($files($changelog->filter(type: 'fixed', category: 'website')))->toBe([]);
+});
+
+it('shows the entries with one of the panel\'s scopes and the entries without a scope', function (string | Closure | null $scope, array $expected) {
+    config([
+        'filament-changelog.show_unreleased' => false,
+        'filament-changelog.scopes' => ['admin', 'branches'],
+    ]);
+
+    writeEntry($this->directory, '2026-10-03-admin.md', "title: \"Admin\"\ndate: 2026-10-03 10:00\ntype: new\nscope: admin");
+    writeEntry($this->directory, '2026-10-04-both.md', "title: \"Both\"\ndate: 2026-10-04 10:00\ntype: new\nscope: [admin, branches]");
+
+    Filament::setCurrentPanel(Panel::make()->id('panel')->plugin(FilamentChangelogPlugin::make()->scope($scope)));
+
+    expect(entryFiles())->toBe($expected);
+})->with([
+    'no scopes' => [null, ['2026-10-04-both.md', '2026-10-03-admin.md', '2026-10-01-new.md', '2026-09-01-old.md']],
+    'one scope' => ['branches', ['2026-10-04-both.md', '2026-10-01-new.md', '2026-09-01-old.md']],
+    'a closure' => [fn () => fn (): array => ['admin'], ['2026-10-04-both.md', '2026-10-03-admin.md', '2026-10-01-new.md', '2026-09-01-old.md']],
+]);
+
+it('keeps the unread state per set of scopes', function () {
+    $this->actingAs(new GenericUser(['id' => 1]));
+
+    $key = function (?string $scope): string {
+        Filament::setCurrentPanel(Panel::make()->id('panel')->plugin(FilamentChangelogPlugin::make()->scope($scope)));
+
+        return ChangelogPage::unreadState()['key'];
+    };
+
+    expect($key('branches'))->toBe($key('branches'))
+        ->not->toBe($key('admin'))
+        ->not->toBe($key(null));
 });
 
 it('searches every word in the title, text and version, ignoring case, accents and punctuation', function (string $search, array $expected) {

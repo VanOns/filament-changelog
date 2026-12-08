@@ -75,8 +75,8 @@ class ChangelogPage extends Page
 
     /**
      * What the browser needs to tell which entries are unread. The moment the user last
-     * opened the page lives in localStorage under `key`; without it, entries newer than
-     * `fallback` count as unread.
+     * opened the page lives in localStorage under `key`, per set of scopes so panels with
+     * other entries keep their own; without it, entries newer than `fallback` count as unread.
      *
      * @return array{key: string, newest: int, fallback: int}|null
      */
@@ -84,13 +84,16 @@ class ChangelogPage extends Page
     {
         $user = Filament::auth()->user();
         $newest = Arr::first(app(Changelog::class)->entries(), fn (Entry $entry): bool => $entry->isReleased())?->date;
+        $plugin = FilamentChangelogPlugin::current();
 
-        if (!$user || !$newest || !FilamentChangelogPlugin::current()->isUnreadEnabled()) {
+        if (!$user || !$newest || !$plugin->isUnreadEnabled()) {
             return null;
         }
 
+        $scopes = $plugin->getScopes();
+
         return [
-            'key' => 'filament-changelog.last-opened.' . substr(sha1($user::class . ':' . $user->getAuthIdentifier()), 0, 16),
+            'key' => 'filament-changelog.last-opened.' . substr(sha1($user::class . ':' . $user->getAuthIdentifier() . ($scopes === null ? '' : ':' . implode(',', $scopes))), 0, 16),
             'newest' => $newest->getTimestamp(),
             'fallback' => now()->subDays((int) config('filament-changelog.unread.initial_days', 30))->getTimestamp(),
         ];

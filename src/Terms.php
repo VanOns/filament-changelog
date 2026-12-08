@@ -27,13 +27,16 @@ class Terms
     }
 
     /**
-     * The scopes an entry can be limited to. They're never shown, so they have no labels.
+     * The scopes an entry can be limited to: a list of names, or names as keys like the categories.
+     * They're never shown, so they have no labels.
      *
      * @return list<string>
      */
     public static function scopes(): array
     {
-        return array_values(array_map(strval(...), (array) config('filament-changelog.scopes', [])));
+        $scopes = (array) config('filament-changelog.scopes', []);
+
+        return array_map(strval(...), array_is_list($scopes) ? $scopes : array_keys($scopes));
     }
 
     /**
