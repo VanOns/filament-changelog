@@ -21,7 +21,7 @@ Name the file `<slug>.md`, without a date, e.g. `resources/changelog/paginas-inp
 php artisan changelog:release
 ```
 
-Every valid unreleased entry gets the current date and time in the app timezone, and its file is renamed to `<YYYY-MM-DD>-<slug>.md`. Entries that are already dated aren't touched, and running it again with nothing to release does nothing.
+Every valid unreleased entry gets the current date and time in the app timezone, and its file is renamed to `<YYYY-MM-DD>-<slug>.md`. Entries that are already dated aren't touched, and running it again with nothing to release does nothing. A missing entries folder counts as nothing to release, so a project without entries doesn't fail its deploy. A folder passed with `--path` must exist.
 
 | Option | |
 |---|---|

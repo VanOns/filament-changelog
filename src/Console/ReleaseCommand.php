@@ -19,7 +19,7 @@ class ReleaseCommand extends Command
     {
         $directory = $this->option('path') ?: $changelog->directory();
 
-        if (!is_dir($directory)) {
+        if ($this->option('path') && !is_dir($directory)) {
             $this->components->error("Folder not found: {$directory}");
 
             return self::FAILURE;
