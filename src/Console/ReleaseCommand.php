@@ -11,7 +11,8 @@ class ReleaseCommand extends Command
     protected $signature = 'changelog:release
         {--tag= : Release tag to set as `version`, e.g. v2.9.1}
         {--path= : Folder with the entries, defaults to the configured path}
-        {--dry-run : Show what would be released without changing files}';
+        {--dry-run : Show what would be released without changing files}
+        {--strict : Fail when the entries folder does not exist}';
 
     protected $description = 'Give unreleased changelog entries the current date';
 
@@ -19,7 +20,7 @@ class ReleaseCommand extends Command
     {
         $directory = $this->option('path') ?: $changelog->directory();
 
-        if (!is_dir($directory)) {
+        if ($this->option('strict') && !is_dir($directory)) {
             $this->components->error("Folder not found: {$directory}");
 
             return self::FAILURE;

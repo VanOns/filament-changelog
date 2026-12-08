@@ -7,7 +7,9 @@ use VanOns\FilamentChangelog\Changelog;
 
 class ValidateCommand extends Command
 {
-    protected $signature = 'changelog:validate {--path= : Folder with the entries, defaults to the configured path}';
+    protected $signature = 'changelog:validate
+        {--path= : Folder with the entries, defaults to the configured path}
+        {--strict : Fail when the entries folder does not exist}';
 
     protected $description = 'Check the changelog entries against the entry format';
 
@@ -15,7 +17,7 @@ class ValidateCommand extends Command
     {
         $directory = $this->option('path') ?: $changelog->directory();
 
-        if (!is_dir($directory)) {
+        if ($this->option('strict') && !is_dir($directory)) {
             $this->components->error("Folder not found: {$directory}");
 
             return self::FAILURE;
