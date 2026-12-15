@@ -8,6 +8,7 @@ on:
       - 'release/*'
     paths:
       - '**/*.php'
+      - 'composer.json'
   pull_request:
     types: [ opened, synchronize, reopened ]
     branches-ignore:
@@ -16,7 +17,7 @@ on:
 jobs:
   test:
     runs-on: ${{ matrix.os }}
-    name: 'Test: P${{ matrix.php }} - L${{ matrix.laravel }} - ${{ matrix.stability }} - ${{ matrix.os }}'
+    name: 'Test: P${{ matrix.php }} - L${{ matrix.laravel }} - F${{ matrix.filament }} - ${{ matrix.stability }} - ${{ matrix.os }}'
 
     strategy:
       fail-fast: true
@@ -24,6 +25,7 @@ jobs:
         os: [ ubuntu-latest ]
         php: [ 8.2, 8.3, 8.4 ]
         laravel: [ 11.*, 12.*, 13.* ]
+        filament: [ '^4.17', '^5.10' ]
         stability: [ prefer-lowest, prefer-stable ]
         include:
           - laravel: 11.*
@@ -53,11 +55,11 @@ jobs:
 
       - name: 🔑 Configure Composer authentication
         run: |
-          composer config github-oauth.github.com ${{ secrets.TOKEN_GITHUB }}
+          composer config github-oauth.github.com ${{ secrets.PUBLIC_TOKEN_GITHUB }}
 
       - name: ⬇️Install Composer dependencies
         run: |
-          composer require "laravel/framework:${{ matrix.laravel }}" --no-interaction --no-update
+          composer require "laravel/framework:${{ matrix.laravel }}" "filament/filament:${{ matrix.filament }}" --no-interaction --no-update
           composer require --dev "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
           composer update --${{ matrix.stability }} -W --prefer-dist --no-progress --no-ansi --no-interaction --no-blocking
 
@@ -80,7 +82,7 @@ jobs:
 
       - name: 🔑 Configure Composer authentication
         run: |
-          composer config github-oauth.github.com ${{ secrets.TOKEN_GITHUB }}
+          composer config github-oauth.github.com ${{ secrets.PUBLIC_TOKEN_GITHUB }}
 
       - name: ⬇️Install Composer dependencies
         run: composer validate --no-check-publish && composer install --prefer-dist --no-progress --no-ansi --no-interaction --optimize-autoloader

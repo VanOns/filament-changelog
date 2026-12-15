@@ -5,6 +5,6 @@ Please see the table below to determine which version you need.
 
 | Version      | Filament           |
 |--------------|--------------------|
-| v1 (current) | \>=4.0 \| \>=5.0   |
+| v1 (current) | \>=4.17 \| \>=5.10 |
 
 **Please note:** the `main` branch will always be the latest major version.
