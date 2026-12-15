@@ -4,10 +4,16 @@ namespace VanOns\FilamentChangelog\Console;
 
 use Illuminate\Console\Command;
 use VanOns\FilamentChangelog\Changelog;
+use VanOns\FilamentChangelog\Console\Concerns\ResolvesEntriesFolder;
 use VanOns\FilamentChangelog\EntryParser;
 
+/**
+ * Dates the unreleased entries when they go live, and renames them to YYYY-MM-DD-slug.md.
+ */
 class ReleaseCommand extends Command
 {
+    use ResolvesEntriesFolder;
+
     protected $signature = 'changelog:release
         {--tag= : Release tag to set as `version`, e.g. v2.9.1}
         {--path= : Folder with the entries, defaults to the configured path}
@@ -18,11 +24,9 @@ class ReleaseCommand extends Command
 
     public function handle(Changelog $changelog): int
     {
-        $directory = $this->option('path') ?: $changelog->directory();
+        $directory = $this->entriesFolder($changelog);
 
-        if ($this->option('strict') && !is_dir($directory)) {
-            $this->components->error("Folder not found: {$directory}");
-
+        if ($this->failsOnMissingFolder($directory, (bool) $this->option('strict'))) {
             return self::FAILURE;
         }
 
@@ -60,8 +64,9 @@ class ReleaseCommand extends Command
                 continue;
             }
 
-            file_put_contents($path, "---\n" . $this->stamp($match[1], $date, $tag) . "\n---" . ($match[2] ?? ''));
-            rename($path, $directory . '/' . $file);
+            // Write the dated file before removing the unreleased one, so a failed write loses nothing.
+            file_put_contents($directory . '/' . $file, "---\n" . $this->stamp($match[1], $date, $tag) . "\n---" . ($match[2] ?? ''));
+            unlink($path);
         }
 
         if ($released === 0) {
