@@ -162,6 +162,22 @@ it('caches the rendered HTML with the entries', function () {
     expect((string) collect(app(Changelog::class)->entries())->firstWhere('file', 'soon.md')->html())->toBe($soon['html']);
 });
 
+it('picks up an edited entry from the cache, even when the size and time stay the same', function () {
+    config(['filament-changelog.cache' => true, 'cache.default' => 'array']);
+
+    $path = $this->directory . '/2026-09-01-old.md';
+    $mtime = filemtime($path);
+
+    expect(collect(app(Changelog::class)->entries())->firstWhere('file', '2026-09-01-old.md')->title)->toBe('Old');
+
+    file_put_contents($path, str_replace('title: "Old"', 'title: "Odd"', (string) file_get_contents($path)));
+    touch($path, $mtime);
+    clearstatcache();
+    app()->forgetScopedInstances();
+
+    expect(collect(app(Changelog::class)->entries())->firstWhere('file', '2026-09-01-old.md')->title)->toBe('Odd');
+});
+
 it('shows an entry dated in the future from that moment', function () {
     writeEntry($this->directory, '2026-11-01-later.md', "title: \"Later\"\ndate: 2026-11-01 09:00\ntype: new");
     config(['filament-changelog.show_unreleased' => false]);

@@ -5,6 +5,7 @@ use VanOns\FilamentChangelog\EntryParser;
 use VanOns\FilamentChangelog\ParseResult;
 
 uses(Tests\TestCase::class)->in('Unit');
+uses(Tests\FeatureTestCase::class)->in('Feature');
 
 /**
  * A fresh, empty entries folder, set as the configured path.
@@ -35,4 +36,16 @@ function writeEntry(string $directory, string $file, string $frontmatter, string
 function parseEntry(string $directory, string $file): ParseResult
 {
     return app(EntryParser::class)->parse($directory . '/' . $file, $directory);
+}
+
+/**
+ * A user of the test panel, logged in.
+ */
+function actingAsUser(int $id = 1): Tests\Fixtures\User
+{
+    $user = new Tests\Fixtures\User(['id' => $id, 'name' => 'Sam Jansen', 'email' => 'sam@example.com']);
+
+    test()->actingAs($user);
+
+    return $user;
 }

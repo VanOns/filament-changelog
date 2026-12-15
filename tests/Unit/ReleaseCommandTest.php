@@ -60,3 +60,21 @@ it('skips invalid unreleased entries without failing', function () {
 it('fails when the folder does not exist with --strict', function () {
     $this->artisan('changelog:release', ['--path' => $this->directory . '/missing', '--strict' => true])->assertFailed();
 });
+
+it('keeps the unreleased entry when the released file cannot be written', function () {
+    $path = writeEntry($this->directory, 'schedule-pages.md', "title: \"Schedule pages\"\ndate: unreleased\ntype: new");
+    $before = file_get_contents($path);
+    chmod($this->directory, 0555);
+
+    try {
+        $this->artisan('changelog:release', ['--path' => $this->directory])->run();
+    } catch (ErrorException $exception) {
+        expect($exception->getMessage())->toContain('Permission denied');
+    } finally {
+        chmod($this->directory, 0755);
+    }
+
+    expect($exception ?? null)->toBeInstanceOf(ErrorException::class)
+        ->and(file_get_contents($path))->toBe($before)
+        ->and($this->directory . '/2026-10-29-schedule-pages.md')->not->toBeFile();
+})->skip(fn (): bool => function_exists('posix_getuid') && posix_getuid() === 0, 'Root can write to read-only folders.');
