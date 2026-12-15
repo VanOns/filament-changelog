@@ -3,10 +3,16 @@
 namespace VanOns\FilamentChangelog;
 
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use Filament\Exceptions\NoDefaultPanelSetException;
+use Illuminate\Routing\Exceptions\UrlGenerationException;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
-use Throwable;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
+/**
+ * One parsed changelog entry: a Markdown file with its frontmatter.
+ */
 final readonly class Entry
 {
     /**
@@ -41,6 +47,8 @@ final readonly class Entry
     }
 
     /**
+     * The label, color and icon of the entry's type.
+     *
      * @return array{label: string, color: string, icon: ?string}
      */
     public function typeTerm(): array
@@ -49,6 +57,8 @@ final readonly class Entry
     }
 
     /**
+     * The label, color and icon of each of the entry's categories.
+     *
      * @return list<array{label: string, color: string, icon: ?string}>
      */
     public function categoryTerms(): array
@@ -72,16 +82,32 @@ final readonly class Entry
 
         try {
             return $this->link::getUrl();
-        } catch (Throwable) {
+        } catch (NoDefaultPanelSetException | RouteNotFoundException | UrlGenerationException) {
             return null;
         }
     }
 
+    /**
+     * The date in the app's locale, e.g. "22 October 2026". Null for unreleased entries.
+     */
+    public function formatDate(string $format = 'j F Y'): ?string
+    {
+        $date = $this->date?->locale(app()->getLocale());
+
+        return $date instanceof CarbonInterface ? $date->translatedFormat($format) : null;
+    }
+
+    /**
+     * Whether the link opens another site, so it opens in a new tab.
+     */
     public function linkIsExternal(): bool
     {
         return $this->link !== null && preg_match('#^https?://#i', $this->link) === 1;
     }
 
+    /**
+     * The file name without `.md`, used as the entry's anchor on the page.
+     */
     public function slug(): string
     {
         return Str::beforeLast($this->file, '.md');
@@ -124,6 +150,8 @@ final readonly class Entry
     }
 
     /**
+     * Rebuild an entry from `toArray()`, e.g. from the cache.
+     *
      * @param  array<string, mixed>  $data
      */
     public static function fromArray(array $data): self

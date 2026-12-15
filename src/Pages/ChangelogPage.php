@@ -15,6 +15,9 @@ use VanOns\FilamentChangelog\Changelog;
 use VanOns\FilamentChangelog\Entry;
 use VanOns\FilamentChangelog\FilamentChangelogPlugin;
 
+/**
+ * The "What's new" page: the entries as a timeline, with search, filters and unread markers.
+ */
 class ChangelogPage extends Page
 {
     #[Url(except: '')]
@@ -37,6 +40,9 @@ class ChangelogPage extends Page
 
     protected int $perPage = 50;
 
+    /**
+     * Whether the changelog is on in this panel and the user may open it.
+     */
     public static function canAccess(): bool
     {
         $plugin = FilamentChangelogPlugin::current();
@@ -116,6 +122,8 @@ class ChangelogPage extends Page
     }
 
     /**
+     * The URLs of the entry's images, served by the panel's image route.
+     *
      * @return list<string>
      */
     public function getImageUrls(Entry $entry): array
@@ -144,6 +152,9 @@ class ChangelogPage extends Page
         $this->visible = $this->perPage;
     }
 
+    /**
+     * Reset the search and both filters.
+     */
     public function clearFilters(): void
     {
         $this->search = '';
@@ -152,6 +163,9 @@ class ChangelogPage extends Page
         $this->visible = $this->perPage;
     }
 
+    /**
+     * Show the next page of entries.
+     */
     public function showMore(): void
     {
         $this->visible += $this->perPage;

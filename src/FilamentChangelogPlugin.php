@@ -20,13 +20,16 @@ use VanOns\FilamentChangelog\Http\Controllers\ImageController;
 use VanOns\FilamentChangelog\Pages\ChangelogPage;
 use VanOns\FilamentChangelog\Widgets\LatestChangesWidget;
 
+/**
+ * Adds the changelog page, its topbar button, user menu item and dashboard widget to a panel.
+ */
 class FilamentChangelogPlugin implements Plugin
 {
     use EvaluatesClosures;
 
     protected bool | Closure $enabled = true;
 
-    protected bool $topbarButton = true;
+    protected bool | Closure $topbarButton = true;
 
     protected bool | Closure $navigation = false;
 
@@ -36,7 +39,7 @@ class FilamentChangelogPlugin implements Plugin
 
     protected string | BackedEnum | Closure | null $navigationIcon = null;
 
-    protected bool $userMenuItem = false;
+    protected bool | Closure $userMenuItem = false;
 
     protected bool $dashboardWidget = false;
 
@@ -49,6 +52,9 @@ class FilamentChangelogPlugin implements Plugin
      */
     protected string | array | Closure | null $scope = null;
 
+    /**
+     * A new instance, to register in a panel provider.
+     */
     public static function make(): static
     {
         return app(static::class);
@@ -66,6 +72,9 @@ class FilamentChangelogPlugin implements Plugin
         return $plugin instanceof static ? $plugin : static::make();
     }
 
+    /**
+     * The id Filament registers the plugin under.
+     */
     public function getId(): string
     {
         return 'filament-changelog';
@@ -84,7 +93,7 @@ class FilamentChangelogPlugin implements Plugin
     /**
      * Show a button left of the user menu, with a dot when there are unread entries.
      */
-    public function topbarButton(bool $condition = true): static
+    public function topbarButton(bool | Closure $condition = true): static
     {
         $this->topbarButton = $condition;
 
@@ -101,6 +110,9 @@ class FilamentChangelogPlugin implements Plugin
         return $this;
     }
 
+    /**
+     * The sidebar group of the navigation item.
+     */
     public function navigationGroup(string | UnitEnum | Closure | null $group): static
     {
         $this->navigationGroup = $group;
@@ -108,6 +120,9 @@ class FilamentChangelogPlugin implements Plugin
         return $this;
     }
 
+    /**
+     * The position of the navigation item in its group.
+     */
     public function navigationSort(int | Closure | null $sort): static
     {
         $this->navigationSort = $sort;
@@ -115,6 +130,9 @@ class FilamentChangelogPlugin implements Plugin
         return $this;
     }
 
+    /**
+     * The icon of the navigation item, the topbar button, the user menu item and the widget.
+     */
     public function navigationIcon(string | BackedEnum | Closure | null $icon): static
     {
         $this->navigationIcon = $icon;
@@ -125,7 +143,7 @@ class FilamentChangelogPlugin implements Plugin
     /**
      * Add a "What's new" item, with a dot for unread entries, to the user menu.
      */
-    public function userMenuItem(bool $condition = true): static
+    public function userMenuItem(bool | Closure $condition = true): static
     {
         $this->userMenuItem = $condition;
 
@@ -133,7 +151,7 @@ class FilamentChangelogPlugin implements Plugin
     }
 
     /**
-     * Add the latest changes widget to the dashboard.
+     * Add the latest changes widget to the dashboard. Not a closure: widgets are registered with the panel.
      */
     public function dashboardWidget(bool $condition = true): static
     {
@@ -152,6 +170,9 @@ class FilamentChangelogPlugin implements Plugin
         return $this;
     }
 
+    /**
+     * Decide who can open the changelog. Takes precedence over the `permission` config value.
+     */
     public function authorize(Closure $callback): static
     {
         $this->authorization = $callback;
@@ -171,6 +192,9 @@ class FilamentChangelogPlugin implements Plugin
         return $this;
     }
 
+    /**
+     * Register the page, the image route, the render hooks, the widget and the user menu item.
+     */
     public function register(Panel $panel): void
     {
         if (!config('filament-changelog.enabled', true)) {
@@ -194,12 +218,10 @@ class FilamentChangelogPlugin implements Plugin
             scopes: ChangelogPage::class,
         );
 
-        if ($this->topbarButton) {
-            $panel->renderHook(
-                PanelsRenderHook::USER_MENU_BEFORE,
-                fn (): View | string => ChangelogPage::canAccess() ? $this->renderTopbarButton() : '',
-            );
-        }
+        $panel->renderHook(
+            PanelsRenderHook::USER_MENU_BEFORE,
+            fn (): View | string => $this->hasTopbarButton() && ChangelogPage::canAccess() ? $this->renderTopbarButton() : '',
+        );
 
         if ($this->dashboardWidget) {
             $panel->widgets([
@@ -207,17 +229,20 @@ class FilamentChangelogPlugin implements Plugin
             ]);
         }
 
-        if ($this->userMenuItem) {
+        if ($this->userMenuItem !== false) {
             $panel->userMenuItems([
                 'changelog' => Action::make('changelog')
                     ->label(fn (): Htmlable => $this->renderUserMenuLabel())
                     ->icon(fn (): string | BackedEnum | Htmlable | null => ChangelogPage::getNavigationIcon())
                     ->url(fn (): string => ChangelogPage::getUrl())
-                    ->visible(fn (): bool => ChangelogPage::canAccess()),
+                    ->visible(fn (): bool => $this->hasUserMenuItem() && ChangelogPage::canAccess()),
             ]);
         }
     }
 
+    /**
+     * Nothing to boot; required by the plugin contract.
+     */
     public function boot(Panel $panel): void
     {
     }
@@ -243,27 +268,57 @@ class FilamentChangelogPlugin implements Plugin
         return new HtmlString(e(__('filament-changelog::changelog.title')) . $dot);
     }
 
+    /**
+     * Whether the topbar button shows, after evaluating a closure.
+     */
+    public function hasTopbarButton(): bool
+    {
+        return (bool) $this->evaluate($this->topbarButton);
+    }
+
+    /**
+     * Whether the user menu item shows, after evaluating a closure.
+     */
+    public function hasUserMenuItem(): bool
+    {
+        return (bool) $this->evaluate($this->userMenuItem);
+    }
+
+    /**
+     * Whether the page shows in the sidebar navigation.
+     */
     public function hasNavigation(): bool
     {
         return (bool) $this->evaluate($this->navigation);
     }
 
+    /**
+     * The sidebar group, or null for none.
+     */
     public function getNavigationGroup(): string | UnitEnum | null
     {
         return $this->evaluate($this->navigationGroup);
     }
 
+    /**
+     * The position in the sidebar group, or null for Filament's default.
+     */
     public function getNavigationSort(): ?int
     {
         return $this->evaluate($this->navigationSort);
     }
 
+    /**
+     * The configured icon, or null for the page's default megaphone.
+     */
     public function getNavigationIcon(): string | BackedEnum | null
     {
         return $this->evaluate($this->navigationIcon);
     }
 
     /**
+     * The scopes whose entries this panel shows, or null for every entry.
+     *
      * @return list<string>|null
      */
     public function getScopes(): ?array
@@ -273,16 +328,25 @@ class FilamentChangelogPlugin implements Plugin
         return $scope === null ? null : array_values(array_map(strval(...), (array) $scope));
     }
 
+    /**
+     * Whether unread dots show: the plugin setting, else the `unread.enabled` config value.
+     */
     public function isUnreadEnabled(): bool
     {
         return (bool) $this->evaluate($this->unread ?? config('filament-changelog.unread.enabled', true));
     }
 
+    /**
+     * Whether the changelog is on: the `enabled` config value and the plugin's `enabled()`.
+     */
     public function isEnabled(): bool
     {
         return config('filament-changelog.enabled', true) && $this->evaluate($this->enabled);
     }
 
+    /**
+     * Whether the current user may open the changelog: the `authorize()` closure, else the `permission` gate.
+     */
     public function isAuthorized(): bool
     {
         if ($this->authorization) {

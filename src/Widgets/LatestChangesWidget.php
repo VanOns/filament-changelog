@@ -6,6 +6,9 @@ use Filament\Widgets\Widget;
 use VanOns\FilamentChangelog\Changelog;
 use VanOns\FilamentChangelog\Pages\ChangelogPage;
 
+/**
+ * Dashboard widget with the newest entries and a link to the changelog page.
+ */
 class LatestChangesWidget extends Widget
 {
     protected string $view = 'filament-changelog::widgets.latest-changes';
@@ -14,6 +17,9 @@ class LatestChangesWidget extends Widget
 
     protected int $limit = 5;
 
+    /**
+     * Visible to the users who can open the changelog page.
+     */
     public static function canView(): bool
     {
         return ChangelogPage::canAccess();

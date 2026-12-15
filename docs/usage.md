@@ -21,7 +21,7 @@ FilamentChangelogPlugin::make()
     // Turn the changelog off in this panel (on by default), e.g. per tenant:
     ->enabled(fn (): bool => Filament::getTenant()?->changelog_enabled ?? true)
 
-    // Button left of the user menu (on by default):
+    // Button left of the user menu (on by default, accepts a closure):
     ->topbarButton(false)
 
     // Sidebar navigation item (off by default, all accept a closure):
@@ -30,7 +30,7 @@ FilamentChangelogPlugin::make()
     ->navigationSort(100)
     ->navigationIcon('heroicon-o-megaphone')
 
-    // "What's new" item in the user menu, with a dot for unread entries:
+    // "What's new" item in the user menu, with a dot for unread entries (accepts a closure):
     ->userMenuItem()
 
     // Latest changes widget on the dashboard (off by default):

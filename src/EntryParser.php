@@ -7,6 +7,9 @@ use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 use Throwable;
 
+/**
+ * Parses an entry file and checks it against the entry format.
+ */
 class EntryParser
 {
     public const KEYS = ['title', 'date', 'type', 'category', 'scope', 'version', 'highlight', 'image', 'link', 'refs'];
@@ -20,6 +23,9 @@ class EntryParser
      */
     public const PLACEHOLDER = 'Replace this text';
 
+    /**
+     * Whether an image path stays inside `images/` and has an allowed extension.
+     */
     public static function isSafeImagePath(string $image): bool
     {
         return preg_match('/^images\/[A-Za-z0-9_\/.-]+$/', $image) === 1
@@ -27,6 +33,9 @@ class EntryParser
             && in_array(strtolower(pathinfo($image, PATHINFO_EXTENSION)), self::IMAGE_EXTENSIONS, true);
     }
 
+    /**
+     * Parse one file into an entry, or the errors that keep it out; warnings don't.
+     */
     public function parse(string $path, string $directory): ParseResult
     {
         $file = basename($path);
@@ -193,6 +202,9 @@ class EntryParser
         ), [], $warnings);
     }
 
+    /**
+     * Whether a link is a Filament page or resource class, a path starting with /, or an http(s) URL.
+     */
     public static function isValidLink(mixed $link): bool
     {
         if (!is_string($link) || $link === '') {

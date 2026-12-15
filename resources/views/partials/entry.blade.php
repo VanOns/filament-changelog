@@ -24,7 +24,7 @@
             <div class="fcl-entry-meta">
                 @if ($entry->date)
                     <time datetime="{{ $entry->date->toIso8601String() }}">
-                        {{ $entry->date->locale(app()->getLocale())->translatedFormat('j F Y') }}
+                        {{ $entry->formatDate() }}
                     </time>
                 @else
                     <span>{{ __('filament-changelog::changelog.unreleased') }}</span>

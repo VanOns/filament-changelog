@@ -10,6 +10,9 @@ use VanOns\FilamentChangelog\Console\MakeCommand;
 use VanOns\FilamentChangelog\Console\ReleaseCommand;
 use VanOns\FilamentChangelog\Console\ValidateCommand;
 
+/**
+ * Registers the config, views, translations, commands and stylesheet.
+ */
 class FilamentChangelogServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -45,13 +48,13 @@ class FilamentChangelogServiceProvider extends ServiceProvider
         );
 
         $this->loadTranslationsFrom(
-            path: __DIR__ . '/../lang',
+            path: __DIR__ . '/../resources/lang',
             namespace: 'filament-changelog'
         );
 
         $this->publishes(
             paths: [
-                __DIR__ . '/../lang' => $this->app->langPath('vendor/filament-changelog'),
+                __DIR__ . '/../resources/lang' => $this->app->langPath('vendor/filament-changelog'),
             ],
             groups: 'filament-changelog-lang'
         );

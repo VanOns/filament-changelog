@@ -2,6 +2,9 @@
 
 namespace VanOns\FilamentChangelog;
 
+/**
+ * The outcome of parsing one file: the entry when it's valid, and the errors and warnings found.
+ */
 final readonly class ParseResult
 {
     /**
