@@ -1,6 +1,6 @@
 # Entry format
 
-One Markdown file per entry. This is also the contract the future Filament changelog package reads.
+One Markdown file per entry, the format the `van-ons/filament-changelog` package reads. Check entries with `php artisan changelog:validate`.
 
 ## Location
 
@@ -42,7 +42,7 @@ Je kunt een pagina nu op een later moment automatisch laten publiceren. Kies bij
 | `category` | no | Where the change happened: one or a list of the configured categories (`categories` in the config), e.g. `website` or `[cms, website]`. By default `cms` and `website`. |
 | `scope` | no | Who the entry is for: one or a list of the configured scopes (`scopes` in the config), e.g. `branches` or `[admin, branches]`. Never shown. A panel shows the entries with one of the scopes its plugin's `scope()` returns, plus the entries without a scope; a panel without `scope()` shows every entry. Leave it out when everyone should see the entry. |
 | `version` | no | Release tag that contains the entry, e.g. `v2.9.1`. Only in projects that tag releases. Quote it when it looks like a number (`"2.1"`). |
-| `highlight` | no | `true` for big features; the package can feature these. About one per month at most. Omit when false. |
+| `highlight` | no | `true` for big features; they stand out on the page. About one per month at most. Omit when false. |
 | `image` | no | One path inside `images/`, relative to `resources/changelog/`, e.g. `images/name.webp`, or a list: `[images/list.webp, images/edit.webp]`. PNG, JPG, GIF, WebP or AVIF (no SVG). One image is shown full width, several in a strip you can swipe through. A click opens an image full size. The title is the alt text. |
 | `link` | no | Only when the entry is about one specific screen: a **View** button to it. A Filament page or resource class (`App\Filament\Resources\PageResource`, resolved in the current panel and tenant), a path (`/admin/pages`) or an `https://` URL (opens in a new tab). Most entries don't need one. |
 | `refs` | no | Internal: ticket keys, `"#<pr>"`, `"!<mr>"`, branch name. Used for dedupe, never shown. Quote values starting with `#` or `!`. |

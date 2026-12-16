@@ -19,7 +19,7 @@ Modes:
 | `setup [release \| entry-check \| widget]` | Detect → **pick parts** (no part given) → Release: **ask where** → Apply → Record · Entry check: **block or warn** → Write · Widget: **ask position** → Add → Report (step 10). Changes no entries |
 
 Skill files (resolve against the skill's base directory). Read `format.md` and `style.md` before drafting anything:
-- `references/format.md`: the entry file contract, also the contract for the future package.
+- `references/format.md`: the entry file contract, as the package reads it.
 - `references/style.md`: what counts as user-visible, writing rules, examples.
 - `references/guideline.md`: the template `init` installs into the project.
 
