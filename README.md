@@ -13,6 +13,12 @@ Show a client-facing changelog on its own page in your Filament admin panel, so 
 
 > For Filament version compatibility, see [Compatibility](https://github.com/VanOns/filament-changelog/blob/main/docs/compatibility.md).
 
+### Requirements
+
+- PHP 8.2 or higher
+- Laravel 12 or 13
+- Filament 4.17+ or 5.10+
+
 ### Installation
 
 Start by installing the package via Composer:

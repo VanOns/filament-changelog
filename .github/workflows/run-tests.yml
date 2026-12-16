@@ -24,12 +24,10 @@ jobs:
       matrix:
         os: [ ubuntu-latest ]
         php: [ 8.2, 8.3, 8.4 ]
-        laravel: [ 11.*, 12.*, 13.* ]
+        laravel: [ 12.*, 13.* ]
         filament: [ '^4.17', '^5.10' ]
         stability: [ prefer-lowest, prefer-stable ]
         include:
-          - laravel: 11.*
-            testbench: ^9.0
           - laravel: 12.*
             testbench: ^10.0
           - laravel: 13.*
@@ -54,8 +52,10 @@ jobs:
           echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
 
       - name: 🔑 Configure Composer authentication
+        env:
+          TOKEN: ${{ secrets.PUBLIC_TOKEN_GITHUB }}
         run: |
-          composer config github-oauth.github.com ${{ secrets.PUBLIC_TOKEN_GITHUB }}
+          if [ -n "$TOKEN" ]; then composer config github-oauth.github.com "$TOKEN"; fi
 
       - name: ⬇️Install Composer dependencies
         run: |
@@ -81,8 +81,10 @@ jobs:
           coverage: none
 
       - name: 🔑 Configure Composer authentication
+        env:
+          TOKEN: ${{ secrets.PUBLIC_TOKEN_GITHUB }}
         run: |
-          composer config github-oauth.github.com ${{ secrets.PUBLIC_TOKEN_GITHUB }}
+          if [ -n "$TOKEN" ]; then composer config github-oauth.github.com "$TOKEN"; fi
 
       - name: ⬇️Install Composer dependencies
         run: composer validate --no-check-publish && composer install --prefer-dist --no-progress --no-ansi --no-interaction --optimize-autoloader
