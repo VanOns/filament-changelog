@@ -170,6 +170,7 @@ it('accepts a link to a Filament page or resource, a path or a URL', function (s
     'path' => ['/admin/pages', true],
     'url' => ['https://example.com/help', true],
     'protocol-relative' => ['//evil.example.com', false],
+    'backslash after the slash' => ['/\\evil.example.com', false],
     'javascript' => ['"javascript:alert(1)"', false],
     'other class' => ['Illuminate\\Support\\Str', false],
     'unknown' => ['pages', false],
@@ -189,6 +190,21 @@ it('resolves the link to a URL', function () {
         ->and($c->linkUrl())->toBeNull();
 });
 
+it('has no link URL when the linked class no longer exists', function () {
+    $entry = new VanOns\FilamentChangelog\Entry(file: 'a.md', title: 'A', date: null, type: 'new', body: 'Text.', link: 'App\\Filament\\Resources\\RenamedResource');
+
+    expect($entry->linkUrl())->toBeNull();
+});
+
+it('reads a file with a byte order mark or spaces after the frontmatter dashes', function (string $contents) {
+    file_put_contents($this->directory . '/2026-10-22-bom.md', $contents);
+
+    expect(parseEntry($this->directory, '2026-10-22-bom.md')->errors)->toBe([]);
+})->with([
+    'byte order mark' => ["\u{FEFF}---\ntitle: \"Bom\"\ndate: 2026-10-22 14:30\ntype: new\n---\nText.\n"],
+    'spaces after the dashes' => ["--- \ntitle: \"Bom\"\ndate: 2026-10-22 14:30\ntype: new\n---  \nText.\n"],
+]);
+
 it('warns about a date in the future', function () {
     $this->travelTo('2026-10-22 12:00:00');
 
@@ -198,4 +214,55 @@ it('warns about a date in the future', function () {
 
     expect($result->entry)->not->toBeNull()
         ->and($result->warnings)->toBe(['The date is in the future: the entry shows from 2026-11-01 09:00.']);
+});
+
+it('warns about HTML in the body, but not about autolinks', function (string $body, bool $warns) {
+    writeEntry($this->directory, '2026-10-22-links.md', "title: \"Links\"\ndate: 2026-10-22 14:30\ntype: new", $body);
+
+    expect(in_array('The body contains HTML, which is stripped.', parseEntry($this->directory, '2026-10-22-links.md')->warnings, true))->toBe($warns);
+})->with([
+    'tag' => ['Now <b>bold</b>.', true],
+    'self-closing tag' => ['A break<br/>here.', true],
+    'URL autolink' => ['See <https://example.com/help?page=1>.', false],
+    'email autolink' => ['Mail <support@example.com>.', false],
+    'mailto autolink' => ['Mail <mailto:support@example.com>.', false],
+    'code span' => ['Type `<b>` for bold.', false],
+    'code block' => ["Like this:\n\n```\n<b>bold</b>\n```", false],
+    'tag after a code span' => ['Type `x` and <b>this</b>.', true],
+]);
+
+it('warns about HTML in the title, which shows as text', function () {
+    writeEntry($this->directory, '2026-10-22-bold.md', "title: \"Opmaak <b>test</b>\"\ndate: 2026-10-22 14:30\ntype: new");
+
+    expect(parseEntry($this->directory, '2026-10-22-bold.md')->warnings)->toBe(['The title contains HTML, which shows as text.']);
+});
+
+it('shows an unsafe link as plain text and warns about it', function (string $body, string $html) {
+    writeEntry($this->directory, '2026-10-22-unsafe.md', "title: \"Unsafe\"\ndate: 2026-10-22 14:30\ntype: new", $body);
+
+    $result = parseEntry($this->directory, '2026-10-22-unsafe.md');
+
+    expect($result->warnings)->toBe(['The body contains a link with an unsafe URL, like javascript:, which shows as text.'])
+        ->and($result->entry?->html()->toHtml())->toBe($html);
+})->with([
+    'javascript' => ['Click [here](javascript:alert(1)) now.', "<p>Click here now.</p>\n"],
+    'data' => ['See [**this**](data:text/html,hi).', "<p>See <strong>this</strong>.</p>\n"],
+]);
+
+it('keeps safe links', function () {
+    writeEntry($this->directory, '2026-10-22-safe.md', "title: \"Safe\"\ndate: 2026-10-22 14:30\ntype: new", 'See [help](https://example.com) or [pages](/admin/pages).');
+
+    $result = parseEntry($this->directory, '2026-10-22-safe.md');
+
+    expect($result->warnings)->toBe([])
+        ->and($result->entry?->html()->toHtml())->toBe("<p>See <a href=\"https://example.com\">help</a> or <a href=\"/admin/pages\">pages</a>.</p>\n");
+});
+
+it('leaves out an image with an unsafe URL and warns about it', function () {
+    writeEntry($this->directory, '2026-10-22-unsafe-image.md', "title: \"Unsafe image\"\ndate: 2026-10-22 14:30\ntype: new", 'Look ![here](javascript:alert(1)) now.');
+
+    $result = parseEntry($this->directory, '2026-10-22-unsafe-image.md');
+
+    expect($result->warnings)->toBe(['The body contains an image with an unsafe URL, like javascript:, which is left out.'])
+        ->and($result->entry?->html()->toHtml())->toBe("<p>Look  now.</p>\n");
 });

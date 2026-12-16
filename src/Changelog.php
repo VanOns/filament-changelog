@@ -3,15 +3,17 @@
 namespace VanOns\FilamentChangelog;
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Symfony\Component\Finder\SplFileInfo;
 
 /**
  * Reads, caches, filters and groups the changelog entries of the configured folder.
  */
 class Changelog
 {
-    protected const CACHE_KEY = 'filament-changelog.entries.v6';
+    protected const CACHE_KEY = 'filament-changelog.entries.v8';
 
     /**
      * Visible entries per set of scopes.
@@ -165,13 +167,17 @@ class Changelog
         return array_values($groups);
     }
 
+    /**
+     * Prefixed, so a version can't share a key with a day or the unreleased group, whatever it's called.
+     * All entries of a version share one group, placed where its newest entry is.
+     */
     protected function groupKey(Entry $entry): string
     {
         if (!$entry->date) {
-            return EntryParser::UNRELEASED;
+            return 'unreleased';
         }
 
-        return $entry->version ?? $entry->date->format('Y-m-d');
+        return $entry->version !== null ? "version:{$entry->version}" : 'day:' . $entry->date->format('Y-m-d');
     }
 
     /**
@@ -206,16 +212,6 @@ class Changelog
         }
 
         return $path;
-    }
-
-    /**
-     * Forget the parsed entries, in memory and in the cache.
-     */
-    public function flush(): void
-    {
-        $this->entries = [];
-
-        Cache::forget(static::CACHE_KEY);
     }
 
     /**
@@ -266,7 +262,9 @@ class Changelog
     }
 
     /**
-     * Changes whenever an entry or image is added, removed or edited.
+     * Changes whenever an entry is added, removed or edited, or an image is added or removed, also in a subfolder
+     * of `images/`: entries are only valid when their images exist. Runs on every request, hashing each entry and
+     * listing each image; cheap for the tens to hundreds of small files a changelog has.
      */
     protected function fingerprint(): string
     {
@@ -278,18 +276,22 @@ class Changelog
         }
 
         if (is_dir($directory . '/images')) {
-            $parts[] = 'images:' . filemtime($directory . '/images');
+            $images = File::allFiles($directory . '/images');
+
+            $parts[] = 'images:' . implode(',', array_map(fn (SplFileInfo $image): string => $image->getRelativePathname(), $images));
         }
 
         return md5(implode('|', $parts));
     }
 
     /**
+     * The entry files; a symlink to nothing isn't one, so it can't break the page.
+     *
      * @return list<string>
      */
     protected function files(string $directory): array
     {
-        $files = glob($directory . '/*.md') ?: [];
+        $files = array_values(array_filter(glob($directory . '/*.md') ?: [], is_file(...)));
 
         sort($files);
 

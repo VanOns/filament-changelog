@@ -152,7 +152,7 @@ it('caches the rendered HTML with the entries', function () {
 
     app(Changelog::class)->entries();
 
-    $cached = Illuminate\Support\Facades\Cache::get('filament-changelog.entries.v6')['entries'];
+    $cached = Illuminate\Support\Facades\Cache::get('filament-changelog.entries.v8')['entries'];
     $soon = collect($cached)->firstWhere('file', 'soon.md');
 
     expect($soon['html'])->toBe("<p>You can now search the website.</p>\n");
@@ -176,6 +176,39 @@ it('picks up an edited entry from the cache, even when the size and time stay th
     app()->forgetScopedInstances();
 
     expect(collect(app(Changelog::class)->entries())->firstWhere('file', '2026-09-01-old.md')->title)->toBe('Odd');
+});
+
+it('picks up an image added to a subfolder of images/ from the cache', function () {
+    config(['filament-changelog.cache' => true, 'cache.default' => 'array']);
+    File::ensureDirectoryExists($this->directory . '/images/october');
+    writeEntry($this->directory, '2026-10-03-photo.md', "title: \"Photo\"\ndate: 2026-10-03 10:00\ntype: new\nimage: images/october/list.png");
+
+    expect(entryFiles())->not->toContain('2026-10-03-photo.md');
+
+    $mtime = filemtime($this->directory . '/images');
+    file_put_contents($this->directory . '/images/october/list.png', 'png');
+    touch($this->directory . '/images', $mtime);
+    clearstatcache();
+    app()->forgetScopedInstances();
+
+    expect(entryFiles())->toContain('2026-10-03-photo.md');
+});
+
+it('keeps versions, days and unreleased entries in their own groups, whatever the version is called', function () {
+    config(['filament-changelog.show_unreleased' => true]);
+    writeEntry($this->directory, '2026-09-01-named-like-a-day.md', "title: \"Day version\"\ndate: 2026-09-01 12:00\ntype: new\nversion: \"2026-09-01\"");
+    writeEntry($this->directory, '2026-08-01-named-unreleased.md', "title: \"Unreleased version\"\ndate: 2026-08-01 12:00\ntype: new\nversion: unreleased");
+
+    $groups = app(Changelog::class)->groups();
+
+    expect(array_column($groups, 'label'))->toBe(['Not live yet', 'v2.0.0', '2026-09-01', '1 September 2026', 'unreleased'])
+        ->and(array_map(fn (array $group): int => count($group['entries']), $groups))->toBe([1, 1, 1, 1, 1]);
+});
+
+it('skips a symlink to an entry that no longer exists', function () {
+    symlink($this->directory . '/gone.md', $this->directory . '/2026-10-05-gone.md');
+
+    expect(entryFiles())->toBe(['2026-10-01-new.md', '2026-09-01-old.md']);
 });
 
 it('shows an entry dated in the future from that moment', function () {

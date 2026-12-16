@@ -68,7 +68,8 @@ final readonly class Entry
 
     /**
      * Where the entry's button goes: a URL or path as written, or the URL of a Filament page or resource
-     * in the current panel and tenant. Null when there's no link, or the page isn't in this panel.
+     * in the current panel and tenant. Null when there's no link, the page isn't in this panel,
+     * or its class is gone since the entry was cached.
      */
     public function linkUrl(): ?string
     {
@@ -78,6 +79,10 @@ final readonly class Entry
 
         if (str_starts_with($this->link, '/') || preg_match('#^https?://#i', $this->link)) {
             return $this->link;
+        }
+
+        if (!class_exists($this->link)) {
+            return null;
         }
 
         try {
@@ -118,10 +123,7 @@ final readonly class Entry
      */
     public function html(): HtmlString
     {
-        return new HtmlString($this->renderedHtml ?? Str::markdown($this->body, [
-            'html_input' => 'strip',
-            'allow_unsafe_links' => false,
-        ]));
+        return new HtmlString($this->renderedHtml ?? EntryParser::render($this->body));
     }
 
     /**
