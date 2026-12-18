@@ -8,7 +8,8 @@
 [![License](https://img.shields.io/github/license/VanOns/filament-changelog?style=flat-square)](https://github.com/VanOns/filament-changelog/blob/main/LICENSE.md)
 [![Plumb score](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fplumbphp.dev%2Fbadges%2Fvan-ons%2Ffilament-changelog%2Fcomposite.svg&search=%3Ctitle%3Eplumb%3A%5Cs%2A%28%5B%5E%3C%5D%2B%29%3C&replace=%241&label=plumb&style=flat-square)](https://plumbphp.dev/van-ons/filament-changelog)
 
-Show a client-facing changelog on its own page in your Filament admin panel, so the people using the panel can see what's new and what has changed.
+Show a client-facing changelog on its own page in your Filament admin panel, so the people using the panel can see
+what's new and what has changed.
 
 ## Quick start
 
@@ -18,7 +19,7 @@ Show a client-facing changelog on its own page in your Filament admin panel, so 
 
 - PHP 8.2 or higher
 - Laravel 12 or 13
-- Filament 4.17+ or 5.10+
+- Filament 4.17 or higher, or 5.10 or higher
 
 ### Installation
 
@@ -35,9 +36,7 @@ Register the plugin in your panel provider:
 ```php
 use VanOns\FilamentChangelog\FilamentChangelogPlugin;
 
-$panel->plugins([
-    FilamentChangelogPlugin::make(),
-]);
+$panel->plugin(FilamentChangelogPlugin::make());
 ```
 
 Then add entries to `resources/changelog/`, one Markdown file per entry:
@@ -58,31 +57,17 @@ Or let the package create the file from a template, with today's date in its nam
 php artisan changelog:make "Schedule pages"
 ```
 
-Check the entries with `php artisan changelog:validate`. See [Entries](https://github.com/VanOns/filament-changelog/blob/main/docs/entries.md) for all keys.
+The panel now shows a "What's new" page with your entries. Check them with `php artisan changelog:validate`, see
+[Entries](https://github.com/VanOns/filament-changelog/blob/main/docs/entries.md) for all keys.
 
-To make sure pull requests that change what users see come with an entry, add the [changelog entry check](https://github.com/VanOns/filament-changelog/blob/main/docs/changelog-entry-check.md) GitHub Action.
-
-### Releasing
-
-When changes go live some time after they're written, a date set while writing is wrong by then. Write those entries as `<slug>.md` with `date: unreleased`, and date them when going live:
-
-```bash
-php artisan changelog:release            # add --tag=v2.9.1 to set the version, --dry-run to preview
-```
-
-Unreleased entries show as **Not live yet** outside production, so they can be checked on a test server, and stay hidden in production until they're released. Run the command by hand before going live, or in your deploy workflow. See [Releasing](https://github.com/VanOns/filament-changelog/blob/main/docs/releasing.md) for ready-made setups.
-
-### Laravel Boost
-
-The package ships a Boost guideline and a `changelog` skill for AI agents. Install them with `php artisan boost:install` (see [Installation](https://github.com/VanOns/filament-changelog/blob/main/docs/installation.md#laravel-boost)), then:
-
-- `/changelog` drafts entries for changes since the last entry
-- `/changelog init` builds a first changelog from git history
-- `/changelog setup` asks what to set up: the release command in your deploy (or a manual release routine), the changelog entry check, the dashboard widget, or several. `/changelog setup release`, `/changelog setup entry-check` and `/changelog setup widget` do one part directly
+Entries that go live later can be [released](https://github.com/VanOns/filament-changelog/blob/main/docs/releasing.md)
+with `php artisan changelog:release`, and the package ships a
+[Laravel Boost](https://github.com/VanOns/filament-changelog/blob/main/docs/installation.md#laravel-boost) skill that
+drafts entries for you.
 
 ## Documentation
 
-Please see the [documentation](https://github.com/VanOns/filament-changelog/blob/main/docs/README.md#contents) for detailed information about installation and usage.
+Please see the [documentation](https://github.com/VanOns/filament-changelog/tree/main/docs) for detailed information about installation and usage.
 
 ## Contributing
 
