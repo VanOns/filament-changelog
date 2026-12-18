@@ -44,8 +44,8 @@ The package ships a Boost guideline and a `changelog` skill. Run `php artisan bo
 
 The guideline tells AI agents to offer a changelog entry after every user-visible change. The `changelog` skill writes entries, catches up on changes since the last entry (`/changelog`), builds a first changelog from git history (`/changelog init`), and sets things up with `/changelog setup`:
 
-- `/changelog setup release`: the release command in your deploy, see [Releasing](releasing.md)
-- `/changelog setup entry-check`: the [changelog entry check](changelog-entry-check.md) on pull requests
-- `/changelog setup widget`: the [dashboard widget](dashboard-widget.md)
+- `/changelog setup release`: the release command in your deploy, see [Releasing](usage/releasing.md)
+- `/changelog setup entry-check`: the [changelog entry check](usage/changelog-entry-check.md) on pull requests
+- `/changelog setup widget`: the [dashboard widget](usage/dashboard-widget.md)
 
 Without a part, it asks which to set up.

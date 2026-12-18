@@ -1,6 +1,6 @@
 # Entries
 
-One Markdown file per entry, in `resources/changelog/` (config `filament-changelog.path`). Check them with `php artisan changelog:validate`.
+One Markdown file per entry, in `resources/changelog/` (config [`path`](../configuration.md#path)). Check them with `php artisan changelog:validate`.
 
 ## Creating an entry
 

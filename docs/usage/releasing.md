@@ -34,7 +34,7 @@ Invalid unreleased entries are skipped with a warning, so a typo never blocks a 
 
 ## Where unreleased entries show
 
-Outside production, unreleased entries are shown at the top of the page, under **Not live yet**, so they can be checked on a test server. In production they're hidden until they're released. They never trigger the unread dot. To change this, set `show_unreleased` in the config or `CHANGELOG_SHOW_UNRELEASED` in the `.env`.
+Outside production, unreleased entries are shown at the top of the page, under **Not live yet**, so they can be checked on a test server. In production they're hidden until they're released. They never trigger the unread dot. To change this, set [`show_unreleased`](../configuration.md#unreleased-entries) in the config or `CHANGELOG_SHOW_UNRELEASED` in the `.env`.
 
 ## Setups
 

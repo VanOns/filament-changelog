@@ -58,9 +58,9 @@ php artisan changelog:make "Schedule pages"
 ```
 
 The panel now shows a "What's new" page with your entries. Check them with `php artisan changelog:validate`, see
-[Entries](https://github.com/VanOns/filament-changelog/blob/main/docs/entries.md) for all keys.
+[Entries](https://github.com/VanOns/filament-changelog/blob/main/docs/usage/entries.md) for all keys.
 
-Entries that go live later can be [released](https://github.com/VanOns/filament-changelog/blob/main/docs/releasing.md)
+Entries that go live later can be [released](https://github.com/VanOns/filament-changelog/blob/main/docs/usage/releasing.md)
 with `php artisan changelog:release`, and the package ships a
 [Laravel Boost](https://github.com/VanOns/filament-changelog/blob/main/docs/installation.md#laravel-boost) skill that
 drafts entries for you.

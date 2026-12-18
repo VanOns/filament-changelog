@@ -208,9 +208,9 @@ Keep it short:
 
 Three parts, each on its own or together:
 
-- **Release** (`setup release`): `php artisan changelog:release`, so entries written as `date: unreleased` get their date when they go live. Setups and snippets: the package's `docs/releasing.md` (`vendor/van-ons/filament-changelog/docs/releasing.md`, else https://github.com/VanOns/filament-changelog/blob/main/docs/releasing.md). Setup numbers below refer to it.
-- **Entry check** (`setup entry-check`): a GitHub Actions check that pull requests changing what users see come with an entry, from `docs/changelog-entry-check.md` in the same place.
-- **Widget** (`setup widget`): the latest changes widget on the dashboard, from `docs/dashboard-widget.md` in the same place.
+- **Release** (`setup release`): `php artisan changelog:release`, so entries written as `date: unreleased` get their date when they go live. Setups and snippets: the package's `docs/usage/releasing.md` (`vendor/van-ons/filament-changelog/docs/usage/releasing.md`, else https://github.com/VanOns/filament-changelog/blob/main/docs/usage/releasing.md). Setup numbers below refer to it.
+- **Entry check** (`setup entry-check`): a GitHub Actions check that pull requests changing what users see come with an entry, from `docs/usage/changelog-entry-check.md` in the same place.
+- **Widget** (`setup widget`): the latest changes widget on the dashboard, from `docs/usage/dashboard-widget.md` in the same place.
 
 Read the doc of each chosen part first.
 

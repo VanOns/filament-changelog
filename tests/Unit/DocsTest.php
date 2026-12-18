@@ -57,7 +57,7 @@ function docsSkillFiles(): array
 
 it('keeps the entry format of the Boost skill in sync with the docs', function () {
     $root = dirname(__DIR__, 2);
-    $docs = docsSection("{$root}/docs/entries.md", '## Location', '## Grouping');
+    $docs = docsSection("{$root}/docs/usage/entries.md", '## Location', '## Grouping');
     $skill = docsSection("{$root}/resources/boost/skills/changelog/references/format.md", '## Location', '## Grouping');
 
     expect($docs)->toContain('## File')
@@ -75,7 +75,7 @@ it('describes the package as it is in the Boost skill', function () {
 it('passes GitHub event values to workflow scripts through env', function () {
     $root = dirname(__DIR__, 2);
 
-    expect(docsUnsafeWorkflowLines([...glob("{$root}/docs/*.md") ?: [], ...docsSkillFiles(), "{$root}/README.md"]))->toBe([]);
+    expect(docsUnsafeWorkflowLines([...glob("{$root}/docs/*.md") ?: [], ...glob("{$root}/docs/usage/*.md") ?: [], ...docsSkillFiles(), "{$root}/README.md"]))->toBe([]);
 });
 
 it('finds GitHub values someone else controls in workflow scripts', function () {
@@ -101,7 +101,7 @@ it('finds GitHub values someone else controls in workflow scripts', function () 
 });
 
 it('names the missing heading of a docs section', function () {
-    docsSection(dirname(__DIR__, 2) . '/docs/entries.md', '## Location', '## Nope');
+    docsSection(dirname(__DIR__, 2) . '/docs/usage/entries.md', '## Location', '## Nope');
 })->throws(RuntimeException::class, "entries.md has no '## Location' or '## Nope' heading.");
 
 it('passes secrets to workflow scripts through env, so a fork without them skips the step', function () {
