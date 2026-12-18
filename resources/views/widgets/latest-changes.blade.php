@@ -31,7 +31,7 @@
 
                                 @if ($entry->date)
                                     <time datetime="{{ $entry->date->toIso8601String() }}">
-                                        {{ $entry->date->locale(app()->getLocale())->translatedFormat('j M') }}
+                                        {{ $entry->formatDate('j M') }}
                                     </time>
                                 @else
                                     <span>{{ __('filament-changelog::changelog.unreleased') }}</span>

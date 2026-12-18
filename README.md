@@ -1,7 +1,6 @@
-# Filament Changelog
+<p align="center" class="filament-hidden"><img src="https://raw.githubusercontent.com/VanOns/filament-changelog/main/art/social-card.png" alt="Social card of Filament Changelog"></p>
 
-> [!WARNING]
-> This package is still in development. Please do not use.
+# Filament Changelog
 
 [![Latest version on GitHub](https://img.shields.io/github/release/VanOns/filament-changelog.svg?style=flat-square)](https://github.com/VanOns/filament-changelog/releases)
 [![Total downloads](https://img.shields.io/packagist/dt/van-ons/filament-changelog.svg?style=flat-square)](https://packagist.org/packages/van-ons/filament-changelog)
@@ -13,6 +12,12 @@ Show a client-facing changelog on its own page in your Filament admin panel, so 
 ## Quick start
 
 > For Filament version compatibility, see [Compatibility](https://github.com/VanOns/filament-changelog/blob/main/docs/compatibility.md).
+
+### Requirements
+
+- PHP 8.2 or higher
+- Laravel 12 or 13
+- Filament 4.17+ or 5.10+
 
 ### Installation
 
@@ -76,7 +81,7 @@ The package ships a Boost guideline and a `changelog` skill for AI agents. Insta
 
 ## Documentation
 
-Please see the [documentation](https://github.com/VanOns/filament-changelog/tree/main/docs) for detailed information about installation and usage.
+Please see the [documentation](https://github.com/VanOns/filament-changelog/blob/main/docs/README.md#contents) for detailed information about installation and usage.
 
 ## Contributing
 

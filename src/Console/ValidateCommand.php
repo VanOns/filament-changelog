@@ -4,9 +4,15 @@ namespace VanOns\FilamentChangelog\Console;
 
 use Illuminate\Console\Command;
 use VanOns\FilamentChangelog\Changelog;
+use VanOns\FilamentChangelog\Console\Concerns\ResolvesEntriesFolder;
 
+/**
+ * Checks every entry file and reports its errors and warnings; fails when an entry is invalid.
+ */
 class ValidateCommand extends Command
 {
+    use ResolvesEntriesFolder;
+
     protected $signature = 'changelog:validate
         {--path= : Folder with the entries, defaults to the configured path}
         {--strict : Fail when the entries folder does not exist}';
@@ -15,11 +21,9 @@ class ValidateCommand extends Command
 
     public function handle(Changelog $changelog): int
     {
-        $directory = $this->option('path') ?: $changelog->directory();
+        $directory = $this->entriesFolder($changelog);
 
-        if ($this->option('strict') && !is_dir($directory)) {
-            $this->components->error("Folder not found: {$directory}");
-
+        if ($this->failsOnMissingFolder($directory, (bool) $this->option('strict'))) {
             return self::FAILURE;
         }
 

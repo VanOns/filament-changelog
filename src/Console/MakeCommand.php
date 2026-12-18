@@ -5,11 +5,17 @@ namespace VanOns\FilamentChangelog\Console;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 use VanOns\FilamentChangelog\Changelog;
+use VanOns\FilamentChangelog\Console\Concerns\ResolvesEntriesFolder;
 use VanOns\FilamentChangelog\EntryParser;
 use VanOns\FilamentChangelog\Terms;
 
+/**
+ * Creates an entry file from a template, listing the project's types, categories and scopes.
+ */
 class MakeCommand extends Command
 {
+    use ResolvesEntriesFolder;
+
     protected $signature = 'changelog:make
         {name : Title or slug of the entry, e.g. "Schedule pages"}
         {--u|unreleased : Leave the date to `changelog:release`}
@@ -19,7 +25,7 @@ class MakeCommand extends Command
 
     public function handle(Changelog $changelog): int
     {
-        $name = trim((string) $this->argument('name'));
+        $name = trim($this->argument('name'));
         $slug = Str::slug($name);
 
         if ($slug === '') {
@@ -28,7 +34,7 @@ class MakeCommand extends Command
             return self::FAILURE;
         }
 
-        $directory = $this->option('path') ?: $changelog->directory();
+        $directory = $this->entriesFolder($changelog);
         $unreleased = (bool) $this->option('unreleased');
         $date = now()->format('Y-m-d H:i');
         $file = ($unreleased ? '' : substr($date, 0, 10) . '-') . $slug . '.md';

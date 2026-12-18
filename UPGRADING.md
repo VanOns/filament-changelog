@@ -5,7 +5,12 @@ This document will outline those steps. And as much as we try to cover all cases
 across such a case, please let us know by [opening an issue](https://github.com/VanOns/filament-changelog/issues), or by
 adding it yourself and creating a pull request.
 
-## From v0.0.3
+## From v0.x to v1.0
+
+* Filament `^4.17` or `^5.10` is now required. Update Filament first if your project runs an older version.
+* v1 drops Laravel 11, which no longer gets security fixes: Laravel 12 and 13 and PHP 8.2 and up stay supported.
+
+### Also when coming from v0.0.3 or lower
 
 * `VanOns\FilamentChangelog\Enums\EntryType` is removed: types now come from the `types` config. `Entry::$type` is the type's key as a string; use `$entry->typeTerm()` for its label, color and icon.
 * Published views: replace `$entry->type->value` with `$entry->type`, `$entry->type->getLabel()` with `$entry->typeTerm()['label']` and `$entry->type->getColor()` with `$entry->typeTerm()['color']`. The search view is now included by the new `filters` view.

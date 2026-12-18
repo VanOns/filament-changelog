@@ -23,3 +23,13 @@ it('is turned off everywhere by the config, whatever the plugin says', function 
     expect(FilamentChangelogPlugin::make()->enabled()->isEnabled())->toBeFalse()
         ->and(ChangelogPage::canAccess())->toBeFalse();
 });
+
+it('registers the page and image route only when the config turns it on', function (bool $enabled) {
+    config(['filament-changelog.enabled' => $enabled]);
+
+    $panel = Filament\Panel::make()->id('off');
+    FilamentChangelogPlugin::make()->register($panel);
+
+    expect($panel->getPages())->toBe($enabled ? [ChangelogPage::class] : [])
+        ->and($panel->getAuthenticatedRoutes())->toHaveCount($enabled ? 1 : 0);
+})->with(['on' => [true], 'off' => [false]]);

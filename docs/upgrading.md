@@ -1,3 +1,4 @@
 # Upgrading
 
-Please see [UPGRADING.md](../UPGRADING.md) on GitHub for upgrade instructions.
+Please see the [upgrade guide on GitHub](https://github.com/VanOns/filament-changelog/blob/main/UPGRADING.md) for more
+information about how to upgrade.

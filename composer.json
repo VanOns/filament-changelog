@@ -4,26 +4,35 @@
     "keywords": [
         "laravel",
         "filament",
-        "changelog"
+        "changelog",
+        "filament-plugin",
+        "laravel-boost"
     ],
     "type": "library",
     "license": "MIT",
+    "homepage": "https://github.com/VanOns/filament-changelog",
     "authors": [
         {
             "name": "Van Ons",
             "email": "opensource@van-ons.nl"
         }
     ],
+    "support": {
+        "issues": "https://github.com/VanOns/filament-changelog/issues",
+        "source": "https://github.com/VanOns/filament-changelog",
+        "docs": "https://github.com/VanOns/filament-changelog/blob/main/docs/README.md"
+    },
     "require": {
         "php": "^8.2",
-        "filament/filament": "^4.0|^5.0",
-        "illuminate/contracts": "^11.0|^12.0|^13.0",
+        "filament/filament": "^4.17|^5.10",
+        "illuminate/contracts": "^12.0|^13.0",
         "league/commonmark": "^2.6",
         "symfony/yaml": "^7.0|^8.0"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.87",
-        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "larastan/larastan": "^3.0",
+        "orchestra/testbench": "^10.0|^11.0",
         "pestphp/pest": "^3.0|^4.0",
         "pestphp/pest-plugin-laravel": "^3.0|^4.0",
         "phpstan/phpstan": "^2.1"

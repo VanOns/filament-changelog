@@ -87,6 +87,8 @@ jobs:
       # ... set up PHP and run composer install ...
 
       - name: Release changelog entries
+        env:
+          BRANCH: ${{ github.ref_name }}
         run: |
           php artisan changelog:release
           git add -A resources/changelog
@@ -94,7 +96,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898094+github-actions[bot]@users.noreply.github.com"
           git commit -m "Release changelog entries"
-          git push origin HEAD:${{ github.ref_name }}
+          git push origin "HEAD:$BRANCH"
 
       # ... build assets and deploy ...
 ```
@@ -168,8 +170,10 @@ jobs:
       # ... set up PHP and run composer install, as in setup 5 ...
 
       - name: Release changelog entries
+        env:
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          php artisan changelog:release --tag=${{ github.event.release.tag_name }}
+          php artisan changelog:release --tag="$TAG"
           git add -A resources/changelog
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
@@ -178,7 +182,7 @@ jobs:
           git push
 ```
 
-The tag points to the commit before the release commit. Use this when you deploy from the branch. When you deploy the tag itself, release before tagging (setup 2 or 3).
+Pass the tag in through `env` instead of writing `${{ ... }}` in the script: GitHub pastes an expression into the script as is, so a tag name with shell syntax in it would run as a command. The tag points to the commit before the release commit. Use this when you deploy from the branch. When you deploy the tag itself, release before tagging (setup 2 or 3).
 
 ### 7. In GitLab CI
 

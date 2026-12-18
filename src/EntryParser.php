@@ -3,36 +3,113 @@
 namespace VanOns\FilamentChangelog;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 use Throwable;
 
+/**
+ * Parses an entry file and checks it against the entry format.
+ */
 class EntryParser
 {
     public const KEYS = ['title', 'date', 'type', 'category', 'scope', 'version', 'highlight', 'image', 'link', 'refs'];
 
-    public const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif'];
+    /**
+     * The allowed image extensions, with the content type they're served with.
+     */
+    public const IMAGE_EXTENSIONS = [
+        'png' => 'image/png',
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'gif' => 'image/gif',
+        'webp' => 'image/webp',
+        'avif' => 'image/avif',
+    ];
 
     public const UNRELEASED = 'unreleased';
+
+    /**
+     * The frontmatter block and what follows its closing dashes, which may have spaces after them.
+     */
+    public const FRONTMATTER = '/\A---[ \t]*\n(.*?)\n---([ \t]*(?:\n.*)?)\z/s';
+
+    public const BYTE_ORDER_MARK = "\u{FEFF}";
 
     /**
      * Start of the body `changelog:make` writes; entries that still contain it are left out.
      */
     public const PLACEHOLDER = 'Replace this text';
 
+    /**
+     * A link CommonMark left without an `href` because its URL isn't safe, like `javascript:`.
+     */
+    protected const UNSAFE_LINK = '#<a((?:\s+(?!href=)[a-z-]+="[^"]*")*)\s*>(.*?)</a>#s';
+
+    /**
+     * An image CommonMark left without a `src` because its URL isn't safe, like `javascript:`.
+     */
+    protected const UNSAFE_IMAGE = '#<img src=""[^>]*>#';
+
+    /**
+     * Fenced code blocks and code spans, where HTML is shown as text.
+     */
+    protected const CODE = '/^(`{3,}|~{3,}).*?^\1|(`+)(?:(?!\2).)+?\2/ms';
+
+    /**
+     * An HTML tag, but not a CommonMark autolink like `<https://example.com>` or `<support@example.com>`.
+     */
+    protected const HTML_TAG = '#<(?![a-z][a-z0-9+.-]{1,31}:[^\s<>]*>)(?![^\s<>@]+@[^\s<>]+>)/?[a-z][^>]*>#i';
+
+    /**
+     * The body as HTML: HTML in the Markdown is stripped, links with an unsafe URL show as plain text and images
+     * with one are left out.
+     */
+    public static function render(string $body): string
+    {
+        return static::withoutUnsafeUrls(static::markdown($body));
+    }
+
+    protected static function withoutUnsafeUrls(string $html): string
+    {
+        return (string) preg_replace([self::UNSAFE_LINK, self::UNSAFE_IMAGE], ['$2', ''], $html);
+    }
+
+    protected static function markdown(string $body): string
+    {
+        return (string) Str::markdown($body, [
+            'html_input' => 'strip',
+            'allow_unsafe_links' => false,
+        ]);
+    }
+
+    /**
+     * The contents without a leading UTF-8 byte order mark, which some editors on Windows add.
+     */
+    public static function withoutByteOrderMark(string $contents): string
+    {
+        return str_starts_with($contents, self::BYTE_ORDER_MARK) ? substr($contents, strlen(self::BYTE_ORDER_MARK)) : $contents;
+    }
+
+    /**
+     * Whether an image path stays inside `images/` and has an allowed extension.
+     */
     public static function isSafeImagePath(string $image): bool
     {
         return preg_match('/^images\/[A-Za-z0-9_\/.-]+$/', $image) === 1
             && !str_contains($image, '..')
-            && in_array(strtolower(pathinfo($image, PATHINFO_EXTENSION)), self::IMAGE_EXTENSIONS, true);
+            && array_key_exists(strtolower(pathinfo($image, PATHINFO_EXTENSION)), self::IMAGE_EXTENSIONS);
     }
 
+    /**
+     * Parse one file into an entry, or the errors that keep it out; warnings don't.
+     */
     public function parse(string $path, string $directory): ParseResult
     {
         $file = basename($path);
-        $contents = str_replace("\r\n", "\n", (string) file_get_contents($path));
+        $contents = static::withoutByteOrderMark(str_replace("\r\n", "\n", (string) file_get_contents($path)));
 
-        if (!preg_match('/\A---\n(.*?)\n---(?:\n(.*))?\z/s', $contents, $match)) {
+        if (!preg_match(self::FRONTMATTER, $contents, $match)) {
             return new ParseResult($file, null, ['Missing frontmatter: the file must start with a --- block.']);
         }
 
@@ -48,7 +125,7 @@ class EntryParser
 
         $errors = [];
         $warnings = [];
-        $body = trim($match[2] ?? '');
+        $body = trim($match[2]);
 
         $title = $data['title'] ?? null;
 
@@ -58,6 +135,10 @@ class EntryParser
             $warnings[] = 'The title is longer than 60 characters.';
         } elseif (str_ends_with(trim($title), '.')) {
             $warnings[] = 'The title ends with a period.';
+        }
+
+        if (is_string($title) && preg_match(self::HTML_TAG, $title)) {
+            $warnings[] = 'The title contains HTML, which shows as text.';
         }
 
         $unreleased = ($data['date'] ?? null) === self::UNRELEASED;
@@ -165,8 +246,18 @@ class EntryParser
             $warnings[] = 'The body contains a heading; use plain paragraphs.';
         }
 
-        if (preg_match('/<[a-z][^>]*>/i', $body)) {
+        if (preg_match(self::HTML_TAG, (string) preg_replace(self::CODE, '', $body))) {
             $warnings[] = 'The body contains HTML, which is stripped.';
+        }
+
+        $html = static::markdown($body);
+
+        if (preg_match(self::UNSAFE_LINK, $html)) {
+            $warnings[] = 'The body contains a link with an unsafe URL, like javascript:, which shows as text.';
+        }
+
+        if (preg_match(self::UNSAFE_IMAGE, $html)) {
+            $warnings[] = 'The body contains an image with an unsafe URL, like javascript:, which is left out.';
         }
 
         if (preg_match('/^\s*\|.*\|\s*$/m', $body)) {
@@ -190,16 +281,20 @@ class EntryParser
             categories: array_values(array_unique($categories)),
             link: $link,
             scopes: array_values(array_unique($scopes)),
+            renderedHtml: static::withoutUnsafeUrls($html),
         ), [], $warnings);
     }
 
+    /**
+     * Whether a link is a Filament page or resource class, a path starting with /, or an http(s) URL.
+     */
     public static function isValidLink(mixed $link): bool
     {
         if (!is_string($link) || $link === '') {
             return false;
         }
 
-        if (preg_match('#^(/(?!/)|https?://)#i', $link)) {
+        if (preg_match('#^(/(?![/\\\\])|https?://)#i', $link)) {
             return true;
         }
 
