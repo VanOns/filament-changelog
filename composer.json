@@ -4,9 +4,7 @@
     "keywords": [
         "laravel",
         "filament",
-        "changelog",
-        "filament-plugin",
-        "laravel-boost"
+        "changelog"
     ],
     "type": "library",
     "license": "MIT",
