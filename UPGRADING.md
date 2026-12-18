@@ -5,7 +5,7 @@ This document will outline those steps. And as much as we try to cover all cases
 across such a case, please let us know by [opening an issue](https://github.com/VanOns/filament-changelog/issues), or by
 adding it yourself and creating a pull request.
 
-## From v0.x to v1.0
+## v0.0.x to v1.0.0
 
 * Filament `^4.17` or `^5.10` is now required. Update Filament first if your project runs an older version.
 * v1 drops Laravel 11, which no longer gets security fixes: Laravel 12 and 13 and PHP 8.2 and up stay supported.
